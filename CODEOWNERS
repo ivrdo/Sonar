@@ -1,9 +1,65 @@
-* @ivrdo @GingerCRO @lea5665 @Samuel-faks @jrudez @valdr333
-*.md @ivrdo @valdr333 @GingerCRO
-/docs/ @ivrdo @valdr333 @GingerCRO
-/wasp/ @ivrdo @GingerCRO @lea5665 @Samuel-faks @jrudez @valdr333
-/wasp/schema.prisma @valdr333 @jrudez
-*.tsx @ivrdo @lea5665 @jrudez @GingerCRO @Samuel-faks
-*.ts @Samuel-faks @ivrdo @GingerCRO @lea5665 @jrudez @Samuel-faks
-*.py @valdr333 @ivrdo
-*.css @ivrdo @lea5665 @GingerCRO
+# Za svaki PR GitHub automatski traži pregled od vlasnika dijelova koje PR mijenja; autor se preskače.
+# Svaki redak ima barem tri vlasnika, tako da svaki autor dobije dva pregledavatelja (pravilo traži dva odobrenja).
+# Nova funkcionalnost ide u svoj direktorij wasp/src/<područje>/, kao landing/ i search/.
+
+# Zadano: infrastruktura, konfiguracija i sve što nije navedeno niže
+*                                                   @ivrdo @jrudez @valdr333
+
+# Dokumentacija
+/docs/                                              @valdr333 @ivrdo @GingerCRO
+/README.md                                          @Samuel-faks @ivrdo @valdr333
+/docs/Home.md                                       @lea5665 @ivrdo @valdr333
+/docs/1-Projekt.md                                  @GingerCRO @ivrdo @valdr333
+/docs/2-Analiza-zahtjeva.md                         @valdr333 @ivrdo @GingerCRO
+/docs/3-Obrasci-uporabe.md                          @Samuel-faks @valdr333 @ivrdo
+/docs/4-Arhitektura-i-oblikovanje.md                @jrudez @GingerCRO @lea5665 @ivrdo
+/docs/5-Ispitivanje.md                              @valdr333 @lea5665 @ivrdo
+/docs/6-Postavljanje-instalacija-i-konfiguracija.md @ivrdo @jrudez @valdr333
+/docs/7-Zakljucak-i-buduci-rad.md                   @GingerCRO @ivrdo @valdr333
+/docs/A-Pregled-aktivnosti-grupe.md                 @ivrdo @valdr333 @GingerCRO
+/docs/deliverables/                                 @Samuel-faks @ivrdo @valdr333
+/docs/assets/ispitivanje/                           @valdr333 @lea5665 @ivrdo
+
+# Podatkovni model
+/wasp/schema.prisma                                 @jrudez @valdr333 @ivrdo
+/wasp/migrations/                                   @jrudez @valdr333 @ivrdo
+
+# Zajedničko sučelje
+/wasp/src/App.tsx                                   @GingerCRO @lea5665 @ivrdo
+/wasp/src/App.css                                   @GingerCRO @lea5665 @ivrdo
+/wasp/src/components/                               @lea5665 @GingerCRO @Samuel-faks @ivrdo
+/wasp/src/pages/                                    @lea5665 @GingerCRO @Samuel-faks @ivrdo
+
+# Filip: prijava, profil, ocjene i recenzije, uloge
+/wasp/src/auth/                                     @GingerCRO @ivrdo @jrudez
+/wasp/src/landing/                                  @GingerCRO @valdr333 @ivrdo
+/wasp/src/profil/                                   @GingerCRO @valdr333 @ivrdo
+/wasp/src/ocjene/                                   @GingerCRO @valdr333 @ivrdo
+/wasp/src/uloge/                                    @GingerCRO @ivrdo @jrudez
+
+# Ivor: moderacija i administracija
+/wasp/src/moderacija/                               @ivrdo @GingerCRO @jrudez
+/wasp/src/admin/                                    @ivrdo @GingerCRO @jrudez
+
+# Josip: koncerti, obavijesti, podaci računa
+/wasp/src/operations/                               @jrudez @lea5665 @ivrdo
+/wasp/src/koncerti/                                 @jrudez @lea5665 @ivrdo
+/wasp/src/obavijesti/                               @jrudez @lea5665 @ivrdo
+/wasp/src/racun/                                    @jrudez @GingerCRO @ivrdo
+
+# Lea: ulaznice, ulaz na koncert, statistika
+/wasp/src/ulaznice/                                 @lea5665 @jrudez @ivrdo
+/wasp/src/statistika/                               @lea5665 @jrudez @ivrdo
+
+# Samuel: pretraga, karta, mjesta, praćenje i feed
+/wasp/src/search/                                   @Samuel-faks @GingerCRO @ivrdo
+/wasp/src/karta/                                    @Samuel-faks @GingerCRO @ivrdo
+/wasp/src/mjesta/                                   @Samuel-faks @GingerCRO @ivrdo
+/wasp/src/pracenje/                                 @Samuel-faks @GingerCRO @ivrdo
+
+# Val: katalog, preporuke, seed
+/wasp/src/seed/                                     @valdr333 @jrudez @ivrdo
+/wasp/src/katalog/                                  @valdr333 @Samuel-faks @ivrdo
+/wasp/src/preporuke/                                @valdr333 @Samuel-faks @ivrdo
+/scripts/importKatalog.ts                           @valdr333 @Samuel-faks @ivrdo
+/scripts/test-apis.ts                               @valdr333 @Samuel-faks @ivrdo
