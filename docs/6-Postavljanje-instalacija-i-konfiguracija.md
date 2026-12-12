@@ -17,7 +17,7 @@
 * **Korisnički uređaj:** Web-preglednik preuzima statičke datoteke klijenta (React, Vite) i izvršava ih. Sve podatke klijent dohvaća s poslužitelja putem HTTPS-a: Waspove upite i akcije te rute za prijavu (`/auth/...`).
 * **Statičko web-mjesto (`sonar-client`):** Render poslužuje izgrađeni klijent. Sve putanje preusmjeravaju se na `200.html`, pa klijentsko usmjeravanje radi i kad se adresa poput `/concerts/5` otvori izravno.
 * **Web-usluga (`sonar-server`):** Jedan Node.js proces s Wasp poslužiteljem (Express, Prisma) obrađuje upite i akcije, prijavu putem Googlea i sesije. Pri svakom pokretanju primjenjuje migracije baze.
-* **Baza podataka (`sonar-db`):** PostgreSQL 18 u istoj Render regiji (Frankfurt). Na bazu se spaja samo poslužitelj, internom mrežom; preglednik nikada izravno.
+* **Baza podataka:** PostgreSQL 18 na usluzi [Neon](https://neon.com), besplatni plan, regija AWS Frankfurt, ista kao poslužitelj. Na bazu se spaja samo poslužitelj, šifriranom vezom (TLS); preglednik nikada izravno.
 * **Vanjska usluga:** Google (OAuth 2.0 / OpenID Connect). Preglednik se preusmjerava na Googleovu stranicu za prijavu, a poslužitelj s Googleom zamjenjuje dobiveni kod za token i dohvaća profil (ime i e-pošta).
 * MusicBrainz i Last.fm nisu na dijagramu: katalog se iz njih uvozi jednokratno, skriptom za početne podatke, a postavljena aplikacija s njima ne komunicira.
 
@@ -142,8 +142,8 @@ Aplikacija je postavljena na [Render](https://render.com). Konfiguracija je zapi
 | **Postavljeni podsustav** | **Infrastruktura i izvor koda** | **Naredbe izgradnje i pokretanja** | **Konfiguracija i varijable okruženja** |
 | --- | --- | --- | --- |
 | **Klijentski dio** | Render Static Site `sonar-client`; grana `deploy-test`; mapa `wasp/` | instalacija Wasp CLI 0.26.1, `wasp install`, `wasp build`, `npx vite build`; direktorij objave `.wasp/out/web-app/build`; preusmjeravanje `/*` → `/200.html` | `REACT_APP_API_URL`: javna adresa poslužitelja. Vidljiva je pregledniku i nije tajna; ugrađuje se pri izgradnji. |
-| **Poslužiteljski dio** | Render Web Service `sonar-server` (Node.js 24.22.3); grana `deploy-test`; mapa `wasp/` | izgradnja: instalacija Wasp CLI 0.26.1, `wasp build`, zatim u `.wasp/out/server`: `npm install`, `npx prisma generate`, `npm run bundle`; pokretanje: `npm run start-production` | `DATABASE_URL` (interni URL baze, Render ga povezuje sam), `JWT_SECRET` (generira Render), `WASP_SERVER_URL`, `WASP_WEB_CLIENT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Tajne vrijednosti unose se samo u nadzornoj ploči Rendera. |
-| **Baza podataka** | Render PostgreSQL 18 `sonar-db`; regija Frankfurt; besplatni plan | migracije iz `wasp/migrations/` primjenjuje poslužitelj pri svakom pokretanju (`prisma migrate deploy`) | pristupni podaci baze vidljivi su samo u nadzornoj ploči Rendera |
+| **Poslužiteljski dio** | Render Web Service `sonar-server` (Node.js 24.22.3); grana `deploy-test`; mapa `wasp/` | izgradnja: instalacija Wasp CLI 0.26.1, `wasp build`, zatim u `.wasp/out/server`: `npm install`, `npx prisma generate`, `npm run bundle`; pokretanje: `npm run start-production` | `DATABASE_URL` (izravni URL baze na Neonu, bez `-pooler` u adresi), `JWT_SECRET` (generira Render), `WASP_SERVER_URL`, `WASP_WEB_CLIENT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Tajne vrijednosti unose se samo u nadzornoj ploči Rendera. |
+| **Baza podataka** | Neon PostgreSQL 18; regija AWS Frankfurt; besplatni plan | migracije iz `wasp/migrations/` primjenjuje poslužitelj pri svakom pokretanju (`prisma migrate deploy`) | pristupni podaci baze vidljivi su samo u Neonovoj konzoli i u varijabli `DATABASE_URL` na Renderu |
 
 Varijable označene u `render.yaml` sa `sync: false` nemaju vrijednost u repozitoriju; održavatelj ih unosi u nadzornoj ploči (*Environment* pojedine usluge). Vrijednosti za Google dobiva iz Google Cloud projekta.
 
@@ -151,21 +151,22 @@ Varijable označene u `render.yaml` sa `sync: false` nemaju vrijednost u repozit
 
 ### Postupak postavljanja
 
-1. **Infrastruktura baze podataka:** U nadzornoj ploči Rendera odabrati **New → Blueprint**, repozitorij `ivrdo/Sonar` i granu `deploy-test`. Render iz `render.yaml` stvara bazu, poslužitelj i klijent. Shemu stvaraju migracije pri prvom pokretanju poslužitelja. Početni podaci učitavaju se jednom, iz pouzdanog terminala u mapi `wasp/`:
+1. **Infrastruktura baze podataka:** U [Neonu](https://neon.com) stvoriti projekt s PostgreSQL-om 18 u regiji AWS Frankfurt, bez dodatnih usluga. Pod **Connect** isključiti *Connection pooling* i kopirati izravni URL baze. Zatim u nadzornoj ploči Rendera odabrati **New → Blueprint**, repozitorij `ivrdo/Sonar` i granu `master`. Render iz `render.yaml` stvara poslužitelj i klijent i pri stvaranju traži vrijednost za `DATABASE_URL`, gdje se unosi izravni URL. Shemu stvaraju migracije pri prvom pokretanju poslužitelja. Početni podaci učitavaju se jednom, iz pouzdanog terminala u mapi `wasp/`:
 
    ```bash
-   DATABASE_URL='<External Database URL>' wasp db seed seedSve
+   DATABASE_URL='<izravni URL baze>' wasp db seed seedSve
    ```
 
-   Vanjski URL baze nalazi se u Renderu pod `sonar-db` → **Connect** → **External**. Sadrži lozinku, pa se nikada ne kopira u repozitorij ni u dokumentaciju. Učitavanje preko interneta traje desetak minuta. Skriptu ne treba prekidati ni pokretati na bazi koja već ima podatke.
+   URL baze sadrži lozinku, pa se nikada ne kopira u repozitorij ni u dokumentaciju. Učitavanje preko interneta traje desetak minuta. Skriptu ne treba prekidati ni pokretati na bazi koja već ima podatke.
 2. **Postavljanje poslužiteljskog dijela:** U `sonar-server` → **Environment** postaviti `WASP_SERVER_URL` na javnu adresu poslužitelja (`https://sonar-server-a7uh.onrender.com`), `WASP_WEB_CLIENT_URL` na javnu adresu klijenta (`https://sonar-client.onrender.com`) te `GOOGLE_CLIENT_ID` i `GOOGLE_CLIENT_SECRET`, zatim odabrati **Save and deploy**. U zapisima poslužitelja vidi se primjena migracija i pokretanje poslužitelja.
 3. **Izgradnja i objava klijentskog dijela:** U `sonar-client` → **Environment** postaviti `REACT_APP_API_URL` na javnu adresu **poslužitelja** (ne klijenta) i odabrati **Save, rebuild, and deploy**. Bez te varijable izgradnja klijenta namjerno ne uspije.
 4. **Završno povezivanje:** Poslužitelj dopušta zahtjeve (CORS) samo s ishodišta iz `WASP_WEB_CLIENT_URL`. U Google Cloud Consoleu, u postavkama OAuth klijenta, dodana je povratna adresa `https://sonar-server-a7uh.onrender.com/auth/google/callback` i ishodište `https://sonar-client.onrender.com`. Provjera: na javnoj adresi klijenta početna stranica prikazuje podatke iz baze, a prijava putem Googlea vraća korisnika u aplikaciju.
 
 ### Pristup i administracija
 
-- **Nadzor rada i zapisi pogrešaka:** Zapisi su u nadzornoj ploči Rendera, u kartici **Logs** pojedine usluge. Poslužitelj prikazuje primjenu migracija i pogreške aplikacije, a `sonar-db` zapise baze. Pristup ima održavatelj Render radnog prostora.
-- **Upravljanje administratorskim ovlastima:** Uloga korisnika zapisana je u stupcu `uloga` tablice `Korisnik`; novi korisnik dobiva ulogu slušatelja. Administratorsko sučelje još ne postoji. Uloge za sada mijenja održavatelj izravno u bazi (npr. `DATABASE_URL='<External Database URL>' wasp db studio`).
+- **Nadzor rada i zapisi pogrešaka:** Zapisi su u nadzornoj ploči Rendera, u kartici **Logs** pojedine usluge. Poslužitelj prikazuje primjenu migracija i pogreške aplikacije. Stanje i opterećenje baze prikazuje Neonova konzola. Pristup imaju održavatelji Render radnog prostora i Neon organizacije.
+- **Upravljanje administratorskim ovlastima:** Uloga korisnika zapisana je u stupcu `uloga` tablice `Korisnik`; novi korisnik dobiva ulogu slušatelja. Administratorsko sučelje još ne postoji. Uloge za sada mijenja održavatelj izravno u bazi (npr. `DATABASE_URL='<izravni URL baze>' wasp db studio`).
 - **Postupak ažuriranja:** Provjerena radna grana spaja se u `deploy-test` (`git merge frontend-prototipiranje`, zatim `git push`). Render tada ponovno izgrađuje obje usluge, što na besplatnom planu traje 10 do 15 minuta. Nove migracije primijene se same pri pokretanju poslužitelja.
-- **Ograničenja besplatnog plana:** Poslužitelj se uspavljuje nakon razdoblja neaktivnosti, pa prvi zahtjev nakon toga traje oko minute. Besplatna baza istječe 30 dana nakon stvaranja i nema sigurnosnih kopija, pa je prije završne predaje treba prebaciti na plaćeni plan ili ponovno stvoriti i napuniti početnim podacima.
+- **Ograničenja besplatnog plana:** Poslužitelj se uspavljuje nakon razdoblja neaktivnosti, pa prvi zahtjev nakon toga traje oko minute. Baza na Neonovu besplatnom planu ne istječe. Nakon 5 minuta bez upita uspavljuje se i budi pri sljedećem upitu, za nekoliko stotina milisekundi. Ograničenja su 1 GB podataka i 100 CU-sati računanja mjesečno, što je za Sonar dovoljno.
+- **Prijenos baze (12. 12. 2026.):** Besplatna baza na Renderu istječe 30 dana nakon stvaranja, pa je produkcijska baza prenesena na Neon. Podaci su kopirani alatima `pg_dump` i `pg_restore`, broj redaka provjeren je u svim tablicama, a poslužitelju je promijenjen `DATABASE_URL`. Sigurnosnu kopiju po potrebi radi održavatelj istim alatom `pg_dump`.
 - **Prijava na javnoj adresi:** Dok je Google OAuth klijent u testnom načinu rada, prijaviti se mogu samo dodani testni korisnici. Prije javne demonstracije klijent se prebacuje u produkcijski način rada (**Publish app**).

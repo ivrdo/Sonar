@@ -41,7 +41,8 @@ Upute za instalaciju i pokretanje: [6.2 Lokalna instalacija i konfiguracija](doc
 | Prisma, PostgreSQL | baza i migracije | relacijski podaci; dio pravila provode okidači |
 | Google OAuth | jedini način prijave | u testnom načinu samo dodani korisnici |
 | MusicBrainz, Last.fm | izvori kataloga | uvoz jednokratno, aplikacija ne ovisi o njima |
-| Render | javno postavljanje | besplatni plan: uspavljivanje, baza istječe za 30 dana |
+| Render | javno postavljanje | besplatni plan: poslužitelj se uspavljuje |
+| Neon | PostgreSQL baza | besplatni plan bez isteka |
 
 <a id="team-members"></a>
 ## Članovi tima
