@@ -32,7 +32,10 @@ cloud "Render (regija Frankfurt)" as render {
     node "sonar-server\n<<Render Web Service, Node.js 24>>" as posluzitelj {
         artifact "Wasp poslužitelj\n(Express, Prisma)" as wasp
     }
-    database "sonar-db\n<<Render PostgreSQL 18>>" as baza
+}
+
+cloud "Neon (AWS, regija Frankfurt)" as neon {
+    database "baza Sonar\n<<Neon PostgreSQL 18>>" as baza
 }
 
 node "Google\n(OAuth 2.0 / OpenID Connect)" <<vanjska usluga>> as google
@@ -41,6 +44,6 @@ preglednik --> klijent : HTTPS\n(statičke datoteke)
 spa --> wasp : HTTPS\n(upiti, akcije, /auth)
 spa ..> google : HTTPS\n(preusmjerenje na prijavu)
 wasp --> google : HTTPS\n(zamjena koda za token, profil)
-wasp --> baza : PostgreSQL (TLS)\ninterna mreža
+wasp --> baza : PostgreSQL (TLS)\ninternet
 
 @enduml
