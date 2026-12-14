@@ -78,6 +78,7 @@ UC001 ---> Google
 UC014 --> Izvori
 
 ' Zajedničko ponašanje i proširenja
+UC007 ..> UC015 : <<include>>
 UC010 ..> UC015 : <<include>>
 UC011 ..> UC015 : <<include>>
 UC003 <.. UC014 : <<extend>>
