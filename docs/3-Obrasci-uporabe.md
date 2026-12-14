@@ -45,7 +45,7 @@ Svaki obrazac iz dijagrama opisan je tablicom s primarnim akterom, povezanim zah
 | **Preduvjeti** | Korisnik je prijavljen. |
 | **Glavni uspješni tok** | 1. Slušatelj upisuje pojam u pretragu.<br>2. Sustav vraća rezultate iz vlastitog kataloga, grupirane po vrsti (izvođači, izdanja, pjesme, mjesta).<br>3. Slušatelj otvara stranicu izvođača, albuma, pjesme ili mjesta. Stranica navodi izvore podataka (MusicBrainz, Last.fm). |
 | **Alternativni tokovi / Iznimke** | **2a. Nema rezultata:** sustav prikazuje poruku i nudi zahtjev za dodavanje izvođača (UC-014). |
-| **Posljedice (ishod)** | Slušatelj je pronašao traženu stavku ili pokrenuo zahtjev za dodavanje izvođača. ||
+| **Posljedice (ishod)** | Slušatelj je pronašao traženu stavku ili pokrenuo zahtjev za dodavanje izvođača. |
 
 ### UC-004: Ocjenjivanje, recenziranje i liste
 
@@ -67,7 +67,7 @@ Svaki obrazac iz dijagrama opisan je tablicom s primarnim akterom, povezanim zah
 | **Preduvjeti** | Korisnik je prijavljen. Preporuke su izračunate (novi korisnik polazi od odabira pri registraciji i od popularnosti). |
 | **Glavni uspješni tok** | 1. Slušatelj na stranici izvođača ili na profilu korisnika odabire „Prati“.<br>2. Sustav sprema praćenje, a gumb prikazuje stanje „Pratiš“.<br>3. Slušatelj otvara početnu stranicu.<br>4. Sustav prikazuje feed: aktivnosti praćenih korisnika (npr. ocjene i recenzije) i novosti praćenih izvođača (npr. najavljene koncerte), od najnovijeg prema starijem.<br>5. Sustav prikazuje unaprijed izračunate preporuke (računaju se jednom na sat): izvođače koje korisnik još ne prati i koncerte izvođača koje voli u stanju otvorenih prijava, unutar odabranog radijusa (bliži su ispred), uz razlog („jer voliš izvođača X“).<br>6. Novi unosi pojavljuju se bez osvježavanja stranice.<br>7. Slušatelj otvara preporučenog izvođača ili koncert, ili prekida praćenje odabirom gumba „Pratiš“. |
 | **Alternativni tokovi / Iznimke** | **1a. Praćenje samog sebe:** nije dopušteno.<br>**4a. Slušatelj još nikoga ne prati:** feed je prazan, uz poruku.<br>**5a. Novi korisnik ili korisnik bez povijesti:** preporuke polaze od žanrova i izvođača odabranih pri registraciji i od popularnosti.<br>**5b. Izvođač je „u obradi“:** ne pojavljuje se u preporukama. |
-| **Posljedice (ishod)** | Praćenje je spremljeno, feed prikazuje aktivnosti i novosti praćenih, a korisnik vidi preporuke s razlogom. ||
+| **Posljedice (ishod)** | Praćenje je spremljeno, feed prikazuje aktivnosti i novosti praćenih, a korisnik vidi preporuke s razlogom. |
 
 ### UC-006: Predlaganje koncerta
 
@@ -122,7 +122,7 @@ Svaki obrazac iz dijagrama opisan je tablicom s primarnim akterom, povezanim zah
 | **Preduvjeti** | Korisnik je prijavljen. Sadržaj (recenzija ili profil) postoji. |
 | **Glavni uspješni tok** | 1. Korisnik uz recenziju ili profil odabire „Prijavi“.<br>2. Odabire razlog, po želji dodaje opis i šalje prijavu.<br>3. Sustav sprema prijavu u stanju „prijavljeno“.<br>4. Moderator otvara popis prijava i preuzima prijavu („u obradi“).<br>5. Moderator odlučuje o uklanjanju sadržaja ili odbacivanju prijave i upisuje razlog.<br>6. Sustav sprema odluku, zapisuje radnju u zapisnik i obavještava podnositelja i autora (UC-015). |
 | **Alternativni tokovi / Iznimke** | **2a. Razlog nije odabran:** prijava se ne šalje.<br>**5a. Odbacivanje:** sadržaj ostaje vidljiv, a prijava je „odbačeno“.<br>**5b. Odluka bez razloga:** sustav je ne sprema.<br>**6a. Dosegnut je zadani broj uklonjenih sadržaja:** pokreće se suspenzija računa (UC-016). |
-| **Posljedice (ishod)** | Prijava je „uklonjeno“ ili „odbačeno“, a radnja je u zapisniku. ||
+| **Posljedice (ishod)** | Prijava je „uklonjeno“ ili „odbačeno“, a radnja je u zapisniku. |
 
 ### UC-011: Zahtjev za ulogu i verifikacija
 
