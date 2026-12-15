@@ -172,7 +172,7 @@ Svaki obrazac iz dijagrama opisan je tablicom s primarnim akterom, povezanim zah
 
 | Element specifikacije | Opis |
 | :--- | :--- |
-| **Primarni akter** | Sustav (uključuju ga UC-007, UC-010 i UC-011) |
+| **Primarni akter** | Akter obrasca koji ga uključuje (UC-007, UC-010, UC-011); obavijest šalje sustav |
 | **Povezani zahtjevi** | F-035 – F-038 |
 | **Preduvjeti** | Dogodio se događaj o kojem se korisnik obavještava. Korisnik ima odabrane kanale obavijesti. |
 | **Glavni uspješni tok** | 1. Događaj: potvrđen koncert praćenog izvođača u radijusu korisnika, dan prije koncerta na koji je prijavljen, otkazan koncert, odluka o zahtjevu za ulogu ili o sadržaju.<br>2. Sustav stvara obavijest.<br>3. Sustav je šalje kanalima koje je korisnik odabrao (e-pošta, unutar aplikacije).<br>4. Obavijest se u aplikaciji pojavljuje bez osvježavanja stranice. |
@@ -183,7 +183,7 @@ Svaki obrazac iz dijagrama opisan je tablicom s primarnim akterom, povezanim zah
 
 | Element specifikacije | Opis |
 | :--- | :--- |
-| **Primarni akter** | Sustav (proširuje UC-010) |
+| **Primarni akter** | Moderator (pokreće ga UC-010; suspenziju provodi sustav) |
 | **Povezani zahtjevi** | F-031 |
 | **Preduvjeti** | Korisniku je uklonjen zadani broj sadržaja (zadano tri). |
 | **Glavni uspješni tok** | 1. Sustav nakon uklanjanja sadržaja broji uklonjene sadržaje korisnika.<br>2. Sustav privremeno suspendira račun na zadano trajanje. |
