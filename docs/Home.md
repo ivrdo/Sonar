@@ -42,7 +42,7 @@ Dokumentacija se kontinuirano ažurira kako se aplikacija razvija.
 
 ## Organizacija projekta i razvojni proces
 
-**Način rada:** dvotjedni sprintovi. Zadaci su GitHub Issues raspoređeni po sprintovima na ploči GitHub Projects.  
+**Način rada:** dvotjedni sprintovi. Zadaci su GitHub Issues raspoređeni po sprintovima na ploči [GitHub Projects "Sonar"](https://github.com/users/ivrdo/projects/2).  
 **Praćenje trenutačnih zadataka i nedostataka:** [GitHub Issues](https://github.com/ivrdo/Sonar/issues)
 
 | Sprint | Razdoblje | Cilj |
@@ -50,14 +50,19 @@ Dokumentacija se kontinuirano ažurira kako se aplikacija razvija.
 | 1 | 6.–19. 10. | Tim, tema, razvojno okruženje, prvi ER model |
 | 2 | 20. 10.–2. 11. | Wasp okruženje, dokumentacija 1–3, Prisma i prve React stranice |
 | 3 | 3.–16. 11. | Model podataka, katalog, stranice i queryji, deploy na Render |
-| 4 | 17.–20. 11. | Povezivanje frontenda, dokumentacija, CI, predaja prvog ciklusa (skraćen do roka) |
+| 4 | 17.–30. 11. | Povezivanje frontenda, dokumentacija, CI, predaja prvog ciklusa (skraćen do roka) |
+| 5 | 1.–14. 12. | Popravci nakon M1 i baza |
+| 6 | 15.–28. 12. | Profil, ocjene, moderacija i administracija, koncerti i QR ulaznice, karta i mjesta |
+| 7 | 29. 12.–11. 1. | Uloge, obavijesti, statistika, feed, preporuke, timski pregled koda; sve u `master` do 11. 1. |
+| 8 | 12.–25. 1. | Bez novih funkcionalnosti: dokumentacija, ispitivanje, ispravci, priprema za predaju i demonstraciju |
 
 **Definicija gotovog (engl. Definition of Done):** zadatak je gotov kada je
 
 - spojen u `master` kroz PR s barem dva odobrenja,
 - CI provjera prošla,
 - promjena radi na javnoj adresi,
-- dokumentacija ažurirana ako se ponašanje promijenilo.
+- dokumentacija ažurirana ako se ponašanje promijenilo,
+- zadatak ima issue na ploči u tekućem sprintu.
 
 ## Pravila dokumentacije
 
