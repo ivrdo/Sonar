@@ -146,7 +146,7 @@ Napišite nekoliko ADR-a za važne odluke čije obrazloženje, alternative i kom
 
 **Status:** prihvaćeno 19. 12. 2026. Izračun još nije implementiran.
 
-**Kontekst:** Preporuke se računaju unaprijed, jednom na sat, i spremaju s razlogom (F-020, NF-05). Zahtjevi F-017 i F-019 opisuju pravilo (podudaranje oznaka, popularnost kao dodatni kriterij, polazište iz registracije za nove korisnike), a ne model strojnog učenja. Očekuju se stotine korisnika (AS-03). Prvotni plan predviđao je zaseban Python servis.
+**Kontekst:** Preporuke se računaju unaprijed, jednom na sat, i spremaju s razlogom (F-020, NF-05). Zahtjevi F-017 i F-019 opisuju pravilo (podudaranje oznaka, popularnost kao dodatni kriterij, polazište iz registracije za nove korisnike), a ne model strojnog učenja. Očekuju se stotine korisnika (AS-03). Prvotni plan predviđao je zaseban Python servis, što je imalo smisla jer su preporuke trebale biti veći dio projekta, no nakon pojednostavljenja tog dijela opsega (14. 10. 2026.) preporuke su pravilo nad oznakama i više ne opravdavaju dodatni servis.
 
 **Odluka:** Izračun je Wasp job (izvršitelj PgBoss, raspored `0 * * * *`) napisan u TypeScriptu. Za svakog korisnika gradi profil oznaka iz izvođača koje prati, visoko ocijenjenih i označenih sa „sviđa mi se” stavki i iz odabira pri registraciji, boduje izvođače koje ne prati i u transakciji zamjenjuje njegove zapise u tablici `Preporuka` (najviše 20 do 50, s razlogom). Algoritam je iza sučelja `StrategijaPreporuka`, pa se može zamijeniti (C-04).
 
