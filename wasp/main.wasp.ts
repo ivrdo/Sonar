@@ -7,6 +7,7 @@ import {
   seedKatalog,
   seedSve,
 } from "./src/seed/index" with { type: "ref" };
+import { musicbrainzSpec } from "./src/katalog/musicbrainz.wasp";
 import { landingSpec } from "./src/landing/landing.wasp";
 import { searchSpec } from "./src/search/search.wasp";
 import { LandingPage } from "./src/pages/LandingPage" with { type: "ref" };
@@ -63,6 +64,7 @@ export default app({
     route("LoginRoute", "/login", page(LoginPage)),
     route("MapRoute", "/map", page(MapPage)),
     route("ArtistRoute", "/artists/:id", page(ArtistPage)),
+    musicbrainzSpec,
     landingSpec,
     searchSpec,
     route("SearchRoute", "/search", page(SearchPage)),

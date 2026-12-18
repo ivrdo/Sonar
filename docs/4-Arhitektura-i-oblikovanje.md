@@ -130,9 +130,31 @@ Napišite nekoliko ADR-a za važne odluke čije obrazloženje, alternative i kom
 
 **Detaljni zapis arhitekturne odluke (engl. Architecture Decision Record, ADR), kada odluka zahtijeva dodatno objašnjenje:**
 
-na čekanju: 2. ciklus
+### ADR-001: Dodavanje izvođača iz MusicBrainza (UC-014)
 
-ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
+**Status:** prihvaćeno 18. 12. 2026. Pretraga je implementirana (#63), spremanje i pozadinski dohvat još nisu.
+
+**Kontekst:** Izvođač se u bazi identificira MBID-om, koji je primarni ključ tablice `Izvodjac`. Redak se zato ne može stvoriti dok ne znamo koji je to izvođač u MusicBrainzu. MusicBrainz dopušta otprilike jedan zahtjev u sekundi, a dohvat albuma, pjesama i oznaka jednog izvođača traje predugo za jedan HTTP zahtjev.
+
+**Odluka:** Dodavanje ima dva koraka. (1) Akcija `pretraziMusicBrainz` vraća do 5 kandidata i korisnik bira jednoga. (2) Odabrani izvođač sprema se sa stanjem `U_OBRADI`, a albumi, pjesme i oznake dohvaćaju se u pozadinskom zadatku s razmakom od 1,1 s između poziva. Zadatak završava stanjem `DOHVACEN` ili `NEUSPJELO`.
+
+**Razmatrane alternative:** (a) automatski uzeti prvi rezultat: rizik pogrešnog izvođača kod istoimenih; (b) dohvat u istom zahtjevu: istek vremena i blokirano sučelje; (c) ručno pokretanje skripte `importKatalog`: korisnik ne može sam zatražiti izvođača.
+
+**Posljedice:** Korisnik dobiva točnog izvođača i brz odgovor, ali mora proći dva koraka. Sučelje mora prikazati stanja `U_OBRADI` i `NEUSPJELO`, a zadatak mora obraditi greške i ponavljanje.
+
+### ADR-002: Izračun preporuka kao Wasp job (F-017 do F-020)
+
+**Status:** prihvaćeno 19. 12. 2026. Izračun još nije implementiran.
+
+**Kontekst:** Preporuke se računaju unaprijed, jednom na sat, i spremaju s razlogom (F-020, NF-05). Zahtjevi F-017 i F-019 opisuju pravilo (podudaranje oznaka, popularnost kao dodatni kriterij, polazište iz registracije za nove korisnike), a ne model strojnog učenja. Očekuju se stotine korisnika (AS-03). Prvotni plan predviđao je zaseban Python servis, što je imalo smisla jer su preporuke trebale biti veći dio projekta, no nakon pojednostavljenja tog dijela opsega (14. 10. 2026.) preporuke su pravilo nad oznakama i više ne opravdavaju dodatni servis.
+
+**Odluka:** Izračun je Wasp job (izvršitelj PgBoss, raspored `0 * * * *`) napisan u TypeScriptu. Za svakog korisnika gradi profil oznaka iz izvođača koje prati, visoko ocijenjenih i označenih sa „sviđa mi se” stavki i iz odabira pri registraciji, boduje izvođače koje ne prati i u transakciji zamjenjuje njegove zapise u tablici `Preporuka` (najviše 20 do 50, s razlogom). Algoritam je iza sučelja `StrategijaPreporuka`, pa se može zamijeniti (C-04).
+
+**Razmatrane alternative:** (a) zaseban Python servis (FastAPI) nad istom bazom: dodatni servis, druga veza s bazom i duplirani model podataka bez koristi za pravilo ovakve složenosti; (b) zadatak koji pokreće vanjski planer (Render Cron, GitHub Actions) i piše u bazu: dodatna infrastruktura i tajne izvan aplikacije; (c) izračun pri svakom prikazu: protivno NF-05.
+
+**Posljedice:** Jedan jezik, jedan deploy i testovi u istom CI-ju. Job se izvodi u procesu poslužitelja, pa izračun troši njegovo vrijeme i ne radi dok aplikacija ne radi (vidi 4.1); za stotine korisnika to je prihvatljivo, ali trajanje treba izmjeriti (AS-03). Korištenje PgBossa na Neonu treba provjeriti pri implementaciji.
+
+TODO: ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
 
 ## 4.6 Zajednička pravila oblikovanja (engl. Cross-cutting concerns)
 
