@@ -132,10 +132,10 @@
 | F-014 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-015 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoje `Lista` i `ListaStavka`) | na čekanju: nakon implementacije |
 | F-016 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-017 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-018 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-019 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-020 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-017 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-018 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-019 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-020 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
 | F-021 | UC-006 Predlaganje koncerta | Okidač `trg_koncert_broj_mjesta` ne dopušta koncert s više mjesta od kapaciteta mjesta ni koncert na mjestu bez kapaciteta. Predlaganje koncerta u sučelju na čekanju: 2. ciklus. | na čekanju: nakon implementacije |
 | F-022 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-023 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
