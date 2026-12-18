@@ -1,0 +1,88 @@
+// MODUL: MusicBrainz (pozivi prema vanjskom API-ju)
+/*
+    MusicBrainz dopušta otprilike 1 zahtjev u sekundi i traži User-Agent s kontaktom.
+    Zato svi pozivi idu kroz uRedu(): jedan za drugim, s razmakom od 1,1 s.
+    User-Agent se čita iz MB_USER_AGENT (wasp/.env.server), inače vrijedi zadani.
+*/
+const MB = "https://musicbrainz.org/ws/2";
+const UA =
+  process.env.MB_USER_AGENT || "Sonar/0.1 (https://github.com/ivrdo/Sonar)";
+const RAZMAK_MS = 1100;
+
+export class MusicBrainzGreska extends Error {
+  constructor(
+    message: string,
+    public preopterecen = false,
+  ) {
+    super(message);
+  }
+}
+
+export type MbIzvodjac = {
+  mbid: string;
+  naziv: string;
+  drzava: string | null;
+  opis: string | null;
+  rezultat: number; // 0-100, koliko se naziv podudara s upitom
+};
+
+type MbArtist = {
+  id: string;
+  name: string;
+  score?: number;
+  country?: string;
+  type?: string;
+  disambiguation?: string;
+};
+
+let red: Promise<unknown> = Promise.resolve();
+let zadnjiPoziv = 0;
+
+// Poziv čeka da prethodni završe i da prođe razmak od zadnjeg poziva
+function uRedu<T>(poziv: () => Promise<T>): Promise<T> {
+  const rezultat = red.then(async () => {
+    const cekaj = zadnjiPoziv + RAZMAK_MS - Date.now();
+    if (cekaj > 0) await new Promise((r) => setTimeout(r, cekaj));
+    try {
+      return await poziv();
+    } finally {
+      zadnjiPoziv = Date.now();
+    }
+  });
+  red = rezultat.catch(() => undefined); // greška jednog poziva ne smije zaustaviti red
+  return rezultat;
+}
+
+export async function mbGet(putanja: string): Promise<any> {
+  for (let pokusaj = 0; pokusaj < 3; pokusaj++) {
+    let res: Response;
+    try {
+      res = await uRedu(() =>
+        fetch(`${MB}${putanja}`, {
+          headers: { "User-Agent": UA, Accept: "application/json" },
+          signal: AbortSignal.timeout(10_000),
+        }),
+      );
+    } catch {
+      throw new MusicBrainzGreska("MusicBrainz nije dostupan.");
+    }
+    if (res.status === 503) continue; // preopterećen: uRedu() već čeka razmak, pokušaj opet
+    if (!res.ok)
+      throw new MusicBrainzGreska(`MusicBrainz je vratio ${res.status}.`);
+    return res.json();
+  }
+  throw new MusicBrainzGreska("MusicBrainz je trenutno preopterećen.", true);
+}
+
+export async function pretraziIzvodjace(ime: string): Promise<MbIzvodjac[]> {
+  const podaci = await mbGet(
+    `/artist?query=${encodeURIComponent(ime)}&limit=5&fmt=json`,
+  );
+  return ((podaci.artists ?? []) as MbArtist[]).map((a) => ({
+    mbid: a.id,
+    naziv: a.name,
+    drzava: a.country ?? null,
+    opis: a.disambiguation || a.type || null,
+    rezultat: a.score ?? 0,
+  }));
+}
