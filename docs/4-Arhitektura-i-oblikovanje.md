@@ -142,6 +142,18 @@ Napišite nekoliko ADR-a za važne odluke čije obrazloženje, alternative i kom
 
 **Posljedice:** Korisnik dobiva točnog izvođača i brz odgovor, ali mora proći dva koraka. Sučelje mora prikazati stanja `U_OBRADI` i `NEUSPJELO`, a zadatak mora obraditi greške i ponavljanje.
 
+### ADR-002: Izračun preporuka kao Wasp job (F-017 do F-020)
+
+**Status:** prihvaćeno 19. 12. 2026. Izračun još nije implementiran.
+
+**Kontekst:** Preporuke se računaju unaprijed, jednom na sat, i spremaju s razlogom (F-020, NF-05). Zahtjevi F-017 i F-019 opisuju pravilo (podudaranje oznaka, popularnost kao dodatni kriterij, polazište iz registracije za nove korisnike), a ne model strojnog učenja. Očekuju se stotine korisnika (AS-03). Prvotni plan predviđao je zaseban Python servis.
+
+**Odluka:** Izračun je Wasp job (izvršitelj PgBoss, raspored `0 * * * *`) napisan u TypeScriptu. Za svakog korisnika gradi profil oznaka iz izvođača koje prati, visoko ocijenjenih i označenih sa „sviđa mi se” stavki i iz odabira pri registraciji, boduje izvođače koje ne prati i u transakciji zamjenjuje njegove zapise u tablici `Preporuka` (najviše 20 do 50, s razlogom). Algoritam je iza sučelja `StrategijaPreporuka`, pa se može zamijeniti (C-04).
+
+**Razmatrane alternative:** (a) zaseban Python servis (FastAPI) nad istom bazom: dodatni servis, druga veza s bazom i duplirani model podataka bez koristi za pravilo ovakve složenosti; (b) zadatak koji pokreće vanjski planer (Render Cron, GitHub Actions) i piše u bazu: dodatna infrastruktura i tajne izvan aplikacije; (c) izračun pri svakom prikazu: protivno NF-05.
+
+**Posljedice:** Jedan jezik, jedan deploy i testovi u istom CI-ju. Job se izvodi u procesu poslužitelja, pa izračun troši njegovo vrijeme i ne radi dok aplikacija ne radi (vidi 4.1); za stotine korisnika to je prihvatljivo, ali trajanje treba izmjeriti (AS-03). Korištenje PgBossa na Neonu treba provjeriti pri implementaciji.
+
 TODO: ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
 
 ## 4.6 Zajednička pravila oblikovanja (engl. Cross-cutting concerns)
