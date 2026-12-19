@@ -109,6 +109,7 @@
 | 14.10.2026. | F-014, F-021 – F-028, F-039, F-042, NF-08, NF-09 | Prijedlog teme dorađen prema povratnoj informaciji asistenta: dodan središnji proces u domeni (koncerti i prijave na koncert sa stanjima), razrađena uloga izvođača (službeni odgovor, statistika ocjena), preporuke ostaju jednostavne, dodani statistika administratora, rad u stvarnom vremenu i prilagodba mobilnim uređajima. | Asistent (e-pošta), 14.10.2026. |
 | 21.10.2026. | Opseg (1. poglavlje, „Izvan opsega ili odgođeno”) | Kupnja albuma i pjesama izričito je stavljena izvan opsega. Aplikacija ne prodaje glazbu jer bi to zahtijevalo ugovore s izdavačkim kućama i nositeljima prava, što projekt ne može ostvariti. Postojeći servisi za kupnju glazbe navedeni su u 1.4 kao srodna rješenja. | Tim; commit `ad41463` ([PR #9](https://github.com/ivrdo/Sonar/pull/9)) |
 | 29.10.2026. | UC-001 – UC-018 → UC-001 – UC-013 | Srodni obrasci uporabe su spojeni, pa ih je 13 umjesto 18: javni pregled karte i popularnih izvođača ušao je u UC-001, preuzimanje podataka i brisanje računa u UC-002, liste u UC-004, a pregled preporuka te obavijesti i podsjetnici u UC-005. Funkcijski i nefunkcijski zahtjevi ostaju isti; mijenja se samo njihovo pridruživanje obrascima uporabe, što je ažurirano u 2.6. | Tim; commit `495f014` ([PR #11](https://github.com/ivrdo/Sonar/pull/11), [#10](https://github.com/ivrdo/Sonar/issues/10)) |
+| 14.12.2026. | UC-001 – UC-013 → UC-001 – UC-016 | Prema povratnoj informaciji s M1 dodane su veze «include» i «extend», pa su izdvojeni UC-014 (zahtjev za dodavanje izvođača, iz UC-003), UC-015 (slanje obavijesti, iz UC-005) i UC-016 (suspenzija računa, iz UC-010). Zahtjevi ostaju isti; mijenja se samo njihovo pridruživanje obrascima uporabe, što je ažurirano u 2.6. | M1; [#48](https://github.com/ivrdo/Sonar/issues/48) |
 
 ---
 
@@ -122,20 +123,20 @@
 | F-004 | UC-002 Upravljanje profilom i računom | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-005 | UC-002 Upravljanje profilom i računom | Stranica izvođača iz kataloga (`ArtistPage`, `ArtistProfileCard`, `AboutArtist`, `Discography`, `PopularSongs`) i query `dohvatiIzvodjaca` (`src/operations/izvodjacQueries.ts`). Profil verificiranog izvođača na čekanju: 2. ciklus. | CT-12, ST-06 |
 | F-006 | UC-002 Upravljanje profilom i računom | Podaci o mjestu na stranici koncerta (`VenueFacts`) i sekcija mjesta na landingu (`VenuesSection`, `dohvatiMjesta`); okidač `trg_mjesto_kapacitet` ne dopušta kapacitet manji od broja mjesta koncerta u tijeku. Stranica mjesta i unos upravitelja na čekanju: 2. ciklus. | ST-07 |
-| F-007 | UC-003 Pretraga kataloga i zahtjev za dodavanje izvođača | Jednokratni uvoz skriptom `scripts/importKatalog.ts` (MusicBrainz i Last.fm) u `src/seed/data/katalog.ts`, koji seed `seedSve` (`src/seed`) upisuje u bazu; aplikacija pri radu čita samo iz baze (`Izvodjac`, `Album`, `Pjesma`, `Oznaka`, `MjestoKoncerta`). | ST-04; seed na javnoj adresi (6.3) |
-| F-008 | UC-003 Pretraga kataloga i zahtjev za dodavanje izvođača | Pretraga: `SearchPage`, traka za pretragu u `Navbar` i query `pretrazi` (`src/search/queries.ts`) nad izvođačima, albumima, pjesmama i mjestima; stranica izvođača (`ArtistPage`). Stranice albuma, pjesme i mjesta na čekanju: 2. ciklus. | CT-12, ST-04, ST-06 |
-| F-009 | UC-003 Pretraga kataloga i zahtjev za dodavanje izvođača | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-010 | UC-003 Pretraga kataloga i zahtjev za dodavanje izvođača | Podnožje s izvorima podataka (`DataSourcesFooter`). | ST-01 |
-| F-011 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus (u modelu postoje `PracenjeIzvodjaca` i `PracenjeKorisnika`) | na čekanju: nakon implementacije |
+| F-007 | UC-003 Pretraga kataloga | Jednokratni uvoz skriptom `scripts/importKatalog.ts` (MusicBrainz i Last.fm) u `src/seed/data/katalog.ts`, koji seed `seedSve` (`src/seed`) upisuje u bazu; aplikacija pri radu čita samo iz baze (`Izvodjac`, `Album`, `Pjesma`, `Oznaka`, `MjestoKoncerta`). | ST-04; seed na javnoj adresi (6.3) |
+| F-008 | UC-003 Pretraga kataloga | Pretraga: `SearchPage`, traka za pretragu u `Navbar` i query `pretrazi` (`src/search/queries.ts`) nad izvođačima, albumima, pjesmama i mjestima; stranica izvođača (`ArtistPage`). Stranice albuma, pjesme i mjesta na čekanju: 2. ciklus. | CT-12, ST-04, ST-06 |
+| F-009 | UC-014 Zahtjev za dodavanje izvođača | Pretraga kandidata: akcija `pretraziMusicBrainz` (`src/katalog/zahtjevi.ts`) i modul `src/katalog/musicbrainz.ts` (razmak 1,1 s, vlastiti User-Agent). Spremanje odabranog izvođača i pozadinski dohvat albuma i pjesama na čekanju: 2. ciklus (ADR-001). | CT-14, CT-15; ručno ispitivanje na čekanju: nakon sučelja (#64) |
+| F-010 | UC-003 Pretraga kataloga | Podnožje s izvorima podataka (`DataSourcesFooter`). | ST-01 |
+| F-011 | UC-005 Praćenje, feed i preporuke | na čekanju: 2. ciklus (u modelu postoje `PracenjeIzvodjaca` i `PracenjeKorisnika`) | na čekanju: nakon implementacije |
 | F-012 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoje `Ocjena` s ograničenjem 1 do 5 i `Svidja`) | na čekanju: nakon implementacije |
 | F-013 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoji `Recenzija`) | na čekanju: nakon implementacije |
 | F-014 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-015 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoje `Lista` i `ListaStavka`) | na čekanju: nakon implementacije |
-| F-016 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-017 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-018 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-019 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-020 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-016 | UC-005 Praćenje, feed i preporuke | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
+| F-017 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-018 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-019 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-020 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
 | F-021 | UC-006 Predlaganje koncerta | Okidač `trg_koncert_broj_mjesta` ne dopušta koncert s više mjesta od kapaciteta mjesta ni koncert na mjestu bez kapaciteta. Predlaganje koncerta u sučelju na čekanju: 2. ciklus. | na čekanju: nakon implementacije |
 | F-022 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-023 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
@@ -146,14 +147,14 @@
 | F-028 | UC-009 Skeniranje QR ulaznice | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-029 | UC-010 Prijava sadržaja i moderacija | na čekanju: 2. ciklus (u modelu postoji `PrijavaSadrzaja`) | na čekanju: nakon implementacije |
 | F-030 | UC-010 Prijava sadržaja i moderacija | na čekanju: 2. ciklus (u modelu postoji `PrijavaSadrzaja`) | na čekanju: nakon implementacije |
-| F-031 | UC-010 Prijava sadržaja i moderacija | Prijava računa sa statusom `SUSPENDIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Automatska suspenzija na čekanju: 2. ciklus. | ST-03 |
+| F-031 | UC-016 Suspenzija računa | Prijava računa sa statusom `SUSPENDIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Automatska suspenzija na čekanju: 2. ciklus. | ST-03 |
 | F-032 | UC-010 Prijava sadržaja i moderacija; UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `Zapis`) | na čekanju: nakon implementacije |
 | F-033 | UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `ZahtjevZaUlogu`) | na čekanju: nakon implementacije |
 | F-034 | UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `ZahtjevZaUlogu`) | na čekanju: nakon implementacije |
-| F-035 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
-| F-036 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
-| F-037 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
-| F-038 | UC-005 Praćenje, feed, preporuke i obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
+| F-035 | UC-015 Slanje obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
+| F-036 | UC-015 Slanje obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
+| F-037 | UC-015 Slanje obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
+| F-038 | UC-015 Slanje obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
 | F-039 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-040 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-041 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |

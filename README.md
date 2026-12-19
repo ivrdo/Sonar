@@ -23,8 +23,6 @@ Cijela dokumentacija: [docs](docs/Home.md).
 
 **Isprobajte:** otvoriti koncert s početne stranice, prijaviti se Googleom i prijaviti se na koncert.
 
-**Demonstracija:** pregled ne traži račun. Za prijavu na koncert treba Google račun dodan kao testni korisnik.
-
 **Ograničenja:** poslužitelj se na besplatnom planu uspavljuje, pa prvi zahtjev traje oko minute. Detalji u [poglavlju 6](docs/6-Postavljanje-instalacija-i-konfiguracija.md).
 
 <a id="quick-start"></a>
@@ -39,7 +37,6 @@ Upute za instalaciju i pokretanje: [6.2 Lokalna instalacija i konfiguracija](doc
 | Wasp | klijent, poslužitelj i autentikacija iz jedne konfiguracije | brže prototipiranje; svi koriste verziju 0.26.1 |
 | React | korisničko sučelje | Wasp generira React klijent |
 | Prisma, PostgreSQL | baza i migracije | relacijski podaci; dio pravila provode okidači |
-| Google OAuth | jedini način prijave | u testnom načinu samo dodani korisnici |
 | MusicBrainz, Last.fm | izvori kataloga | uvoz jednokratno, aplikacija ne ovisi o njima |
 | Render | javno postavljanje | besplatni plan: poslužitelj se uspavljuje |
 | Neon | PostgreSQL baza | besplatni plan bez isteka |
