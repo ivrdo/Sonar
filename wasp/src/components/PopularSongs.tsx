@@ -38,6 +38,7 @@ export type Song = {
 
 type PopularSongsProps = {
     songs: Song[];
+    title?: string; // zadano "Popular songs"
 };
 
 type SongRowProps = {
@@ -107,8 +108,7 @@ function SongRow({ number, song }: SongRowProps) {
         </li>
     );
 }
-
-export function PopularSongs({ songs }: PopularSongsProps) {
+export function PopularSongs({ songs, title = "Popular songs" }: PopularSongsProps) {
     // Ako nema pjesama, cijeli dio se ne prikazuje
     if (songs.length === 0) {
         return null;
@@ -116,7 +116,7 @@ export function PopularSongs({ songs }: PopularSongsProps) {
 
     return (
         <section>
-            <h2 className="mb-3 text-lg font-bold text-tekst-prva desktop:mb-2 desktop:text-xs">Popular songs</h2>
+            <h2 className="mb-3 text-lg font-bold text-tekst-prva desktop:mb-2 desktop:text-xs">{title}</h2>
 
             <ul className="divide-y divide-rubovi-1 overflow-hidden rounded-xl border border-rubovi-1 bg-bijela">
                 {songs.map((song, index) => (
