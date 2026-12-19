@@ -1,12 +1,12 @@
 // MODUL: MusicBrainz (pozivi prema vanjskom API-ju)
 /*
     MusicBrainz dopušta otprilike 1 zahtjev u sekundi i traži User-Agent s kontaktom.
-    Zato svi pozivi idu kroz uRedu(): jedan za drugim, s razmakom od 1,1 s.
+    Zato svi pozivi idu kroz izvediPoRedu(): jedan za drugim, s razmakom od 1,1 s.
     User-Agent se čita iz MB_USER_AGENT (wasp/.env.server), inače vrijedi zadani.
 */
 const MB = "https://musicbrainz.org/ws/2";
 const UA =
-  process.env.MB_USER_AGENT || "Sonar/0.1 (https://github.com/ivrdo/Sonar)";
+  process.env.MB_USER_AGENT || "Sonar-FER-student/0.1 (sonarweb@net.hr)";
 const RAZMAK_MS = 1100;
 
 export class MusicBrainzGreska extends Error {
@@ -26,6 +26,8 @@ export type MbIzvodjac = {
   rezultat: number; // 0-100, koliko se naziv podudara s upitom
 };
 
+// Dokumentacija pretrage: https://musicbrainz.org/doc/MusicBrainz_API/Search
+// Primjer upita: https://musicbrainz.org/ws/2/artist?query=radiohead&fmt=json
 type MbArtist = {
   id: string;
   name: string;
@@ -39,7 +41,7 @@ let red: Promise<unknown> = Promise.resolve();
 let zadnjiPoziv = 0;
 
 // Poziv čeka da prethodni završe i da prođe razmak od zadnjeg poziva
-function uRedu<T>(poziv: () => Promise<T>): Promise<T> {
+function izvediPoRedu<T>(poziv: () => Promise<T>): Promise<T> {
   const rezultat = red.then(async () => {
     const cekaj = zadnjiPoziv + RAZMAK_MS - Date.now();
     if (cekaj > 0) await new Promise((r) => setTimeout(r, cekaj));
@@ -57,7 +59,7 @@ export async function mbGet(putanja: string): Promise<any> {
   for (let pokusaj = 0; pokusaj < 3; pokusaj++) {
     let res: Response;
     try {
-      res = await uRedu(() =>
+      res = await izvediPoRedu(() =>
         fetch(`${MB}${putanja}`, {
           headers: { "User-Agent": UA, Accept: "application/json" },
           signal: AbortSignal.timeout(10_000),
@@ -66,7 +68,7 @@ export async function mbGet(putanja: string): Promise<any> {
     } catch {
       throw new MusicBrainzGreska("MusicBrainz nije dostupan.");
     }
-    if (res.status === 503) continue; // preopterećen: uRedu() već čeka razmak, pokušaj opet
+    if (res.status === 503) continue; // preopterećen: izvediPoRedu() već čeka razmak, pokušaj opet
     if (!res.ok)
       throw new MusicBrainzGreska(`MusicBrainz je vratio ${res.status}.`);
     return res.json();
@@ -76,7 +78,7 @@ export async function mbGet(putanja: string): Promise<any> {
 
 export async function pretraziIzvodjace(ime: string): Promise<MbIzvodjac[]> {
   const podaci = await mbGet(
-    `/artist?query=${encodeURIComponent(ime)}&limit=5&fmt=json`,
+    `/artist?query=${encodeURIComponent(ime)}&limit=5&fmt=json`, // TODO: odlučiti koliko kandidata vraćati i treba li ovisiti o kontekstu (npr. UI)
   );
   return ((podaci.artists ?? []) as MbArtist[]).map((a) => ({
     mbid: a.id,
