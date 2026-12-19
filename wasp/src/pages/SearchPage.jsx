@@ -41,7 +41,7 @@ export function SearchPage() {
     // Ljuska je u App.tsx; naslov "Results for …" App čita iz iste adrese (?q=)
     // pb-20: prostor za polje pretrage pri dnu (samo mobitel); desktop:pb-6 vraća normalno
     <div className="desktop:px-8 desktop:py-6 desktop:pb-6 flex flex-col gap-5 p-4 pb-20">
-        {/*
+      {/*
           Polje za pretragu na mobitelu: zalijepljeno pri dnu, odmah iznad tabova
           (dizajn 3.1 / T12: palcem se lakše dohvati dno ekrana).
             - fixed inset-x-0: izvan toka stranice, cijela širina ekrana
@@ -52,115 +52,118 @@ export function SearchPage() {
             - desktop:hidden: na desktopu se koristi polje u gornjoj traci
           key={pojam}: kad se adresa promijeni (npr. iz Navbara), polje se osvježi
         */}
-        <form
-          onSubmit={posalji}
-          role="search"
-          className="border-rubovi-1 bg-bijela desktop:hidden fixed inset-x-0 bottom-[calc(var(--spacing-tabovi)+env(safe-area-inset-bottom))] z-20 border-t px-4 py-2"
-        >
-          <input
-            key={pojam}
-            name="q"
-            type="search"
-            defaultValue={pojam}
-            autoFocus={!pojam} // prazna stranica: kursor odmah u polju
-            placeholder="Search artists, releases, songs, venues"
-            aria-label="Search"
-            className="border-input-polja bg-pozadinska focus:bg-bijela focus:ring-akcent min-h-11 w-full rounded-lg border px-3 text-[15px] focus:ring-2 focus:outline-none"
-          />
-        </form>
+      <form
+        onSubmit={posalji}
+        role="search"
+        className="border-rubovi-1 bg-bijela desktop:hidden fixed inset-x-0 bottom-[calc(var(--spacing-tabovi)+env(safe-area-inset-bottom))] z-20 border-t px-4 py-2"
+      >
+        <input
+          key={pojam}
+          name="q"
+          type="search"
+          defaultValue={pojam}
+          autoFocus={!pojam} // prazna stranica: kursor odmah u polju
+          placeholder="Search artists, releases, songs, venues"
+          aria-label="Search"
+          className="border-input-polja bg-pozadinska focus:bg-bijela focus:ring-akcent min-h-11 w-full rounded-lg border px-3 text-[15px] focus:ring-2 focus:outline-none"
+        />
+      </form>
 
-        {/* Stanja: prazno, prekratko, učitavanje, greška, nema rezultata, rezultati */}
-        {pojam.trim().length === 0 && (
-          <p className="text-tekst-druga">
-            Type an artist, album, song or venue.
+      {/* Stanja: prazno, prekratko, učitavanje, greška, nema rezultata, rezultati */}
+      {pojam.trim().length === 0 && (
+        <p className="text-tekst-druga">
+          Type an artist, album, song or venue.
+        </p>
+      )}
+      {pojam.trim().length === 1 && (
+        <p className="text-tekst-druga">Type at least 2 characters.</p>
+      )}
+      {isLoading && pojam.trim().length >= 2 && (
+        <p className="text-tekst-druga">Searching…</p>
+      )}
+      {error && <p className="text-status-crveni">Search failed. Try again.</p>}
+
+      {data && ukupno === 0 && (
+        <div className="border-rubovi-1 bg-bijela rounded-xl border p-4">
+          <h2 className="font-bold">No results for “{pojam}”</h2>
+          <p className="text-tekst-druga text-sm">
+            Check the spelling or try a shorter term.
           </p>
-        )}
-        {pojam.trim().length === 1 && (
-          <p className="text-tekst-druga">Type at least 2 characters.</p>
-        )}
-        {isLoading && pojam.trim().length >= 2 && (
-          <p className="text-tekst-druga">Searching…</p>
-        )}
-        {error && (
-          <p className="text-status-crveni">Search failed. Try again.</p>
-        )}
+        </div>
+      )}
 
-        {data && ukupno === 0 && (
-          <div className="border-rubovi-1 bg-bijela rounded-xl border p-4">
-            <h2 className="font-bold">No results for “{pojam}”</h2>
-            <p className="text-tekst-druga text-sm">
-              Check the spelling or try a shorter term.
-            </p>
+      {data && ukupno > 0 && (
+        <div className="desktop:grid-cols-2 grid grid-cols-1 items-start gap-6">
+          <div className="flex flex-col gap-5">
+            {data.izvodjaci.length > 0 && (
+              <Section title="Artists">
+                <Popis>
+                  {data.izvodjaci.map((i) => (
+                    <Link
+                      key={i.id}
+                      to="/artists/:id"
+                      params={{ id: i.id }}
+                      className={RED}
+                    >
+                      <span className="font-semibold">{i.naziv}</span>
+                    </Link>
+                  ))}
+                </Popis>
+              </Section>
+            )}
+            {data.pjesme.length > 0 && (
+              <Section title="Songs">
+                <Popis>
+                  {data.pjesme.map((p) => (
+                    <div key={p.id} className={RED}>
+                      <span className="font-semibold">{p.naziv}</span>
+                      <span className="text-tekst-druga text-[13px]">
+                        {p.izvodjac}
+                      </span>
+                    </div>
+                  ))}
+                </Popis>
+              </Section>
+            )}
           </div>
-        )}
-
-        {data && ukupno > 0 && (
-          <div className="desktop:grid-cols-2 grid grid-cols-1 items-start gap-6">
-            <div className="flex flex-col gap-5">
-              {data.izvodjaci.length > 0 && (
-                <Section title="Artists">
-                  <Popis>
-                    {data.izvodjaci.map((i) => (
-                      <Link
-                        key={i.id}
-                        to="/artists/:id"
-                        params={{ id: i.id }}
-                        className={RED}
-                      >
-                        <span className="font-semibold">{i.naziv}</span>
-                      </Link>
-                    ))}
-                  </Popis>
-                </Section>
-              )}
-              {data.pjesme.length > 0 && (
-                <Section title="Songs">
-                  <Popis>
-                    {data.pjesme.map((p) => (
-                      <div key={p.id} className={RED}>
-                        <span className="font-semibold">{p.naziv}</span>
-                        <span className="text-tekst-druga text-[13px]">
-                          {p.izvodjac}
-                        </span>
-                      </div>
-                    ))}
-                  </Popis>
-                </Section>
-              )}
-            </div>
-            <div className="flex flex-col gap-5">
-              {data.albumi.length > 0 && (
-                <Section title="Releases">
-                  <Popis>
-                    {data.albumi.map((a) => (
-                      <div key={a.id} className={RED}>
-                        <span className="font-semibold">{a.naziv}</span>
-                        <span className="text-tekst-druga text-[13px]">
-                          {a.izvodjac}
-                          {a.godina ? ` · ${a.godina}` : ""}
-                        </span>
-                      </div>
-                    ))}
-                  </Popis>
-                </Section>
-              )}
-              {data.mjesta.length > 0 && (
-                <Section title="Venues">
-                  <Popis>
-                    {data.mjesta.map((m) => (
-                      <div key={m.id} className={RED}>
-                        <span className="font-semibold">{m.naziv}</span>
-                        <span className="text-tekst-druga text-[13px]">
-                          {m.adresa}
-                        </span>
-                      </div>
-                    ))}
-                  </Popis>
-                </Section>
-              )}
-            </div>
+          <div className="flex flex-col gap-5">
+            {data.albumi.length > 0 && (
+              <Section title="Releases">
+                <Popis>
+                  {data.albumi.map((a) => (
+                    <Link
+                      key={a.id}
+                      to="/albums/:id"
+                      params={{ id: String(a.id) }}
+                      className={RED}
+                    >
+                      <span className="font-semibold">{a.naziv}</span>
+                      <span className="text-tekst-druga text-[13px]">
+                        {a.izvodjac}
+                        {a.godina ? ` · ${a.godina}` : ""}
+                      </span>
+                    </Link>
+                  ))}
+                </Popis>
+              </Section>
+            )}
+            {data.mjesta.length > 0 && (
+              <Section title="Venues">
+                <Popis>
+                  {data.mjesta.map((m) => (
+                    <div key={m.id} className={RED}>
+                      <span className="font-semibold">{m.naziv}</span>
+                      <span className="text-tekst-druga text-[13px]">
+                        {m.adresa}
+                      </span>
+                    </div>
+                  ))}
+                </Popis>
+              </Section>
+            )}
           </div>
-        )}
+        </div>
+      )}
     </div>
   );
 }

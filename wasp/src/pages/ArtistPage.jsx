@@ -34,26 +34,11 @@ import { Discography } from "../components/Discography";
 import PopularSongs from "../components/PopularSongs";
 import { UpcomingConcerts } from "../components/UpcomingConcerts";
 import { AboutArtist } from "../components/AboutArtist";
-
-// PRIVREMENO
-const NASLOVNICE = [
-  "/dizajn/naslovnice/valovi.svg",
-  "/dizajn/naslovnice/prvi-val.svg",
-  "/dizajn/naslovnice/plima.svg",
-  "/dizajn/naslovnice/kratki-spoj.svg",
-  "/dizajn/naslovnice/bez-mjeseca.svg",
-  "/dizajn/naslovnice/sidriste.svg",
-  "/dizajn/naslovnice/demo-2019.svg",
-  "/dizajn/naslovnice/uzivo-u-tvornici.svg",
-];
-
-// Trajanje u sekundama kao "4:12" (prazno ako trajanje nije poznato)
-function trajanjeTekst(sekunde) {
-  if (!sekunde) return "";
-  const minute = Math.floor(sekunde / 60);
-  const sek = String(sekunde % 60).padStart(2, "0");
-  return `${minute}:${sek}`;
-}
+import {
+  NASLOVNICE,
+  naslovnicaAlbuma,
+  trajanjeTekst,
+} from "../katalog/pomocno";
 
 export function ArtistPage() {
   const { id } = useParams();
@@ -76,11 +61,12 @@ export function ArtistPage() {
 
   // Izdanja: albumi su tipa "Album", a pjesme bez albuma su "Single"
   const albumi = baza.albumi.map((a, index) => ({
+    albumId: a.sifAlbum,
     id: `album-${a.sifAlbum}`,
     title: a.nazAlbum,
     type: "Album",
     year: a.godinaIzdanja,
-    cover: NASLOVNICE[index % NASLOVNICE.length],
+    cover: naslovnicaAlbuma(a.sifAlbum),
   }));
   const singlovi = baza.pjesme.map((p, index) => ({
     id: `single-${p.sifPjesma}`,
