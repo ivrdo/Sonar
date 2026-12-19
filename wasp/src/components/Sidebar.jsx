@@ -65,6 +65,12 @@ export function Sidebar() {
                     Admin
                 </NavLink>
           )}
+          {!isLoading && (user?.uloga === "MODERATOR" || user?.uloga === "ADMINISTRATOR") && (
+              <NavLink to="/moderation" className={klaseStavke}>
+                  <Ikona ime="bell" />
+                  Moderation
+              </NavLink>
+          )}
         </nav>
       </div>
 
