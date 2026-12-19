@@ -9,6 +9,8 @@ import {
 } from "./src/seed/index" with { type: "ref" };
 import { landingSpec } from "./src/landing/landing.wasp";
 import { searchSpec } from "./src/search/search.wasp";
+import { adminSpec } from "./src/admin/admin.wasp"
+import { moderacijaSpec } from "./src/moderacija/moderacija.wasp"
 import { LandingPage } from "./src/pages/LandingPage" with { type: "ref" };
 import { ConcertDetailPage } from "./src/pages/ConcertDetailPage" with { type: "ref" };
 import {
@@ -64,6 +66,8 @@ export default app({
     route("MapRoute", "/map", page(MapPage)),
     route("ArtistRoute", "/artists/:id", page(ArtistPage)),
     landingSpec,
+    adminSpec,
+    moderacijaSpec,
     searchSpec,
     route("SearchRoute", "/search", page(SearchPage)),
     // Mora biti zadnja: hvata sve adrese koje nijedna ruta iznad nije pogodila

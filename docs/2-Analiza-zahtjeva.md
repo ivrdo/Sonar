@@ -145,10 +145,10 @@
 | F-026 | UC-009 Skeniranje QR ulaznice | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-027 | UC-008 Prijava na koncert i otkazivanje prijave | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-028 | UC-009 Skeniranje QR ulaznice | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-029 | UC-010 Prijava sadržaja i moderacija | na čekanju: 2. ciklus (u modelu postoji `PrijavaSadrzaja`) | na čekanju: nakon implementacije |
-| F-030 | UC-010 Prijava sadržaja i moderacija | na čekanju: 2. ciklus (u modelu postoji `PrijavaSadrzaja`) | na čekanju: nakon implementacije |
+| F-029 | UC-010 Prijava sadržaja i moderacija | Gumb za prijavu recenzije ili profila: komponenta `PrijaviSadrzaj` (`src/moderacija/PrijaviSadrzaj.tsx`) i akcija `prijaviSadrzaj` (`src/moderacija/operations.ts`). Razlog se bira s popisa uz neobavezan opis; prijava vlastitog sadržaja i ponovna prijava istog sadržaja dok prethodna čeka odluku se odbijaju. Prijava prolazi stanja prijavljeno, u obradi, uklonjeno ili odbačeno (`sljedeceStanje` u `src/moderacija/pravila.ts`). Gumb se ugrađuje u prikaz recenzija i stranicu profila (F-012, F-003). | CT-22 do CT-28; ST-21 |
+| F-030 | UC-010 Prijava sadržaja i moderacija | Stranica `/moderation`: moderator ili administrator preuzima prijavu i odlučuje o uklanjanju sadržaja ili odbacivanju prijave uz obavezan razlog (`odluciOPrijavi`). Uklonjena recenzija dobiva stanje `UKLONJENA`, a s uklonjenog profila briše se opis; ostale otvorene prijave istog sadržaja zatvaraju se istom odlukom. Uloga se provjerava u `zahtijevaUloge` (`src/auth/uloge.ts`). | CT-26 do CT-29; ST-22, ST-23, ST-24 |
 | F-031 | UC-016 Suspenzija računa | Prijava računa sa statusom `SUSPENDIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Automatska suspenzija na čekanju: 2. ciklus. | ST-03 |
-| F-032 | UC-010 Prijava sadržaja i moderacija; UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `Zapis`) | na čekanju: nakon implementacije |
+| F-032 | UC-010 Prijava sadržaja i moderacija; UC-011 Zahtjev za ulogu i verifikacija | Svaka odluka o prijavi sadržaja u istoj transakciji upisuje `Zapis` s moderatorom, vrstom radnje i vremenom, a prijavu, sadržaj, autora i razlog u opisu zapisa (`opisZapisa` u `src/moderacija/pravila.ts`). Zapisnik je na stranici `/moderation` samo za čitanje, a aplikacija zapise ne mijenja ni ne briše. Zapisi odluka o zahtjevima za ulogu (UC-011) na čekanju: 2. ciklus. | CT-30; ST-22, ST-23 |
 | F-033 | UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `ZahtjevZaUlogu`) | na čekanju: nakon implementacije |
 | F-034 | UC-011 Zahtjev za ulogu i verifikacija | na čekanju: 2. ciklus (u modelu postoji `ZahtjevZaUlogu`) | na čekanju: nakon implementacije |
 | F-035 | UC-015 Slanje obavijesti | na čekanju: 2. ciklus (u modelu postoji `Obavijest`) | na čekanju: nakon implementacije |
@@ -159,9 +159,9 @@
 | F-040 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-041 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-042 | UC-013 Administracija | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-043 | UC-013 Administracija | na čekanju: 2. ciklus; do tada uloge mijenja održavatelj izravno u bazi (6.3) | na čekanju: nakon implementacije |
+| F-043 | UC-013 Administracija | Stranica `/admin` (`src/admin/`): popis korisnika s pretragom po imenu i e-pošti, dodjela uloge slušatelja, moderatora ili administratora te oduzimanje uloge izvođača ili upravitelja mjesta, pri čemu se brišu i veza na izvođača (`zastupaMbid`) i veza na mjesto (`upravljaSifMjestoKoncerta`). Pravila su u `src/admin/pravila.ts`, a svaka operacija provjerava ulogu u `zahtijevaUloge` (`src/auth/uloge.ts`). | CT-16 do CT-20; ST-19 |
 | F-044 | UC-013 Administracija | na čekanju: 2. ciklus (u modelu postoji `PraviloSustava`) | na čekanju: nakon implementacije |
-| F-045 | UC-013 Administracija | Prijava računa sa statusom `DEAKTIVIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Deaktivacija iz administratorskog sučelja na čekanju: 2. ciklus. | na čekanju; ST-03 provjerava isti put za suspendiran račun |
+| F-045 | UC-013 Administracija | Deaktivacija na stranici `/admin` postavlja status računa `DEAKTIVIRAN` i u istoj transakciji briše sesije korisnika, pa je korisnik odmah odjavljen. Nova prijava računa sa statusom `DEAKTIVIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). | CT-21; ST-20; ST-03 provjerava isti put prijave za suspendiran račun |
 | F-046 | UC-002 Upravljanje profilom i računom | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-047 | UC-002 Upravljanje profilom i računom | Prijava računa sa statusom `OBRISAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Brisanje računa i anonimizacija na čekanju: 2. ciklus. | na čekanju: nakon implementacije |
 | NF-01 | cijeli sustav | na čekanju: statistika (F-039) još ne postoji, pa se lokacija slušatelja nigdje ne prikazuje | na čekanju: nakon implementacije |
