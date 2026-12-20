@@ -20,7 +20,7 @@ import {
 import { ArtistPage } from "./src/pages/ArtistPage" with { type: "ref" };
 import { dohvatiIzvodjaca } from "./src/operations/izvodjacQueries" with { type: "ref" };
 import { dohvatiKoncert } from "./src/operations/koncertQueries" with { type: "ref" };
-import { prijaviNaKoncert } from "./src/operations/prijave" with { type: "ref" };
+import { prijaviNaKoncert, otkaziPrijavu } from "./src/operations/prijave" with { type: "ref" };
 import { NotFoundPage } from "./src/pages/NotFoundPage" with { type: "ref" };
 import { onBeforeLogin } from "./src/auth/provjeraRacuna" with { type: "ref" };
 import { SearchPage } from "./src/pages/SearchPage" with { type: "ref" };
@@ -59,6 +59,9 @@ export default app({
     }),
     action(prijaviNaKoncert, {
       entities: ["Koncert", "PrijavaNaKoncert", "Korisnik"],
+    }),
+    action(otkaziPrijavu, {
+      entities: ["PrijavaNaKoncert"],
     }),
     route("ConcertDetailRoute", "/concerts/:id", page(ConcertDetailPage)),
     route("HomeRoute", "/", page(LandingPage)),

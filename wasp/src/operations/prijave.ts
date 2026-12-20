@@ -1,7 +1,7 @@
 //AKCIJE: prijava na koncert
 
 import { HttpError, prisma } from "wasp/server";
-import type { PrijaviNaKoncert } from "wasp/server/operations";
+import type { PrijaviNaKoncert, OtkaziPrijavu } from "wasp/server/operations";
 import { zauzetoWhere } from "./pomocno";
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -96,4 +96,64 @@ export const prijaviNaKoncert: PrijaviNaKoncert<PrijaviNaKoncertArgs> = async (
     }
     throw e;
   }
+};
+
+//AKCIJE: otkazivanje prijave
+
+type OtkaziPrijavuArgs = { sifPrijavaNa: number };
+
+//F-025: prijavu je moguće otkazati najkasnije sat vremena prije početka koncerta
+const ROK_OTKAZIVANJA_MS = 60 * 60 * 1000;
+
+export const otkaziPrijavu: OtkaziPrijavu<OtkaziPrijavuArgs> = async (
+  args,
+  context,
+) => {
+  if (!context.user) {
+    throw new HttpError(401, "Za otkazivanje prijave morate biti prijavljeni.");
+  }
+
+  const sifPrijavaNa = Number(args?.sifPrijavaNa);
+  if (!Number.isInteger(sifPrijavaNa) || sifPrijavaNa <= 0) {
+    throw new HttpError(400, "Neispravan id prijave.");
+  }
+
+  const prijava = await context.entities.PrijavaNaKoncert.findUnique({
+    where: { sifPrijavaNa },
+    select: {
+      sifKorisnik: true,
+      stanje: true,
+      koncert: { select: { datumVrijeme: true } },
+    },
+  });
+
+  //tuđu prijavu tretiramo kao nepostojeću da ne otkrivamo da postoji
+  if (!prijava || prijava.sifKorisnik !== context.user.id) {
+    throw new HttpError(404, "Prijava nije pronađena.");
+  }
+  if (prijava.stanje !== "PRIJAVLJEN") {
+    throw new HttpError(409, "Ova se prijava ne može otkazati.");
+  }
+
+  const rok = new Date(
+    prijava.koncert.datumVrijeme.getTime() - ROK_OTKAZIVANJA_MS,
+  );
+  if (new Date() > rok) {
+    throw new HttpError(
+      409,
+      "Prijavu je moguće otkazati najkasnije sat vremena prije početka koncerta.",
+    );
+  }
+
+  //uvjet stanje: PRIJAVLJEN u samom upisu štiti od dva istodobna otkazivanja
+  const { count } = await context.entities.PrijavaNaKoncert.updateMany({
+    where: { sifPrijavaNa, sifKorisnik: context.user.id, stanje: "PRIJAVLJEN" },
+    data: { stanje: "OTKAZAN" },
+  });
+  if (count === 0) {
+    throw new HttpError(409, "Ova se prijava ne može otkazati.");
+  }
+
+  //otkazana prijava više ne zauzima mjesto pa se mjesto vraća samo
+  return { sifPrijavaNa, stanje: "OTKAZAN" as const };
 };
