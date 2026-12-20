@@ -36,6 +36,7 @@ describe("dohvatiOznake", () => {
     expect(await dohvatiOznake("abc")).toEqual([
       { naziv: "rock", tezina: 1 },
       { naziv: "indie", tezina: 0.55 },
+      { naziv: "nula", tezina: 0 },
     ]);
   });
 });

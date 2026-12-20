@@ -52,7 +52,7 @@ export async function dohvatiOznake(mbid: string): Promise<OznakaIzvodjaca[]> {
   for (const t of podaci.toptags?.tag ?? []) {
     const naziv = t.name.toLowerCase().trim();
     const tezina = Math.min(1, Number(t.count) / 100);
-    if (!naziv || !Number.isFinite(tezina) || tezina <= 0) continue;
+    if (!naziv || !Number.isFinite(tezina) || tezina < 0) continue;
     poNazivu.set(naziv, Math.max(tezina, poNazivu.get(naziv) ?? 0));
   }
   return [...poNazivu].map(([naziv, tezina]) => ({ naziv, tezina }));
