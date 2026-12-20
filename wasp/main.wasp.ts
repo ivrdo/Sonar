@@ -24,6 +24,7 @@ import { prijaviNaKoncert, otkaziPrijavu } from "./src/operations/prijave" with 
 import { NotFoundPage } from "./src/pages/NotFoundPage" with { type: "ref" };
 import { onBeforeLogin } from "./src/auth/provjeraRacuna" with { type: "ref" };
 import { SearchPage } from "./src/pages/SearchPage" with { type: "ref" };
+import { dohvatiMojePrijave } from "./src/operations/prijaveQueries" with { type: "ref" };
 
 
 export default app({
@@ -56,6 +57,9 @@ export default app({
     query(dohvatiKoncert, {
       entities: ["Koncert", "MjestoKoncerta", "Izvodjac", "PrijavaNaKoncert"],
       // auth: false, //koncerte vidi i neprijavljen korisnik
+    }),
+    query(dohvatiMojePrijave, {
+      entities: ["PrijavaNaKoncert"],
     }),
     action(prijaviNaKoncert, {
       entities: ["Koncert", "PrijavaNaKoncert", "Korisnik"],

@@ -2,7 +2,7 @@
 
 import { HttpError, prisma } from "wasp/server";
 import type { PrijaviNaKoncert, OtkaziPrijavu } from "wasp/server/operations";
-import { zauzetoWhere } from "./pomocno";
+import { zauzetoWhere, ROK_OTKAZIVANJA_MS } from "./pomocno";
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 
@@ -101,9 +101,6 @@ export const prijaviNaKoncert: PrijaviNaKoncert<PrijaviNaKoncertArgs> = async (
 //AKCIJE: otkazivanje prijave
 
 type OtkaziPrijavuArgs = { sifPrijavaNa: number };
-
-//F-025: prijavu je moguće otkazati najkasnije sat vremena prije početka koncerta
-const ROK_OTKAZIVANJA_MS = 60 * 60 * 1000;
 
 export const otkaziPrijavu: OtkaziPrijavu<OtkaziPrijavuArgs> = async (
   args,

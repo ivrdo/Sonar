@@ -35,3 +35,15 @@ export function izracunajStanjeButton(opcije: {
   if (opcije.slobodnaMjesta <= 0) return "POPUNJENO";
   return "APPLY";
 }
+
+//F-025: prijavu je moguće otkazati najkasnije sat vremena prije početka koncerta
+export const ROK_OTKAZIVANJA_MS = 60 * 60 * 1000;
+
+//smije li se prijava još otkazati
+//koristi je query dohvatiMojePrijave za gumb na stranici Tickets
+export function mozeSeOtkazati(stanje: string, datumVrijeme: Date): boolean {
+  return (
+    stanje === "PRIJAVLJEN" &&
+    new Date().getTime() <= datumVrijeme.getTime() - ROK_OTKAZIVANJA_MS
+  );
+}
