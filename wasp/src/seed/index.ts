@@ -20,7 +20,7 @@ export const pregledBaze: DbSeedFn = async (prisma) => {
 };
 
 export const seedKatalog: DbSeedFn = async (prisma) => {
-  let nazToSifMj = new Map<string, number>();
+  const nazToSifMj = new Map<string, number>();
   for (const grad of katalog.gradovi) {
     const g =
       (await prisma.mjesto.findFirst({
@@ -32,7 +32,7 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
     nazToSifMj.set(g.nazMjesto, g.sifMjesto);
   }
 
-  const o = await prisma.oznaka.createMany({
+  await prisma.oznaka.createMany({
     data: katalog.oznake.map((el) => {
       const tip: "ZANR" | "RASPOLOZENJE" =
         el.tip === "zanr" ? "ZANR" : "RASPOLOZENJE";
@@ -58,12 +58,12 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
   }
 
   const oz = await prisma.oznaka.findMany();
-  let nazToSifOzn = new Map<string, number>();
+  const nazToSifOzn = new Map<string, number>();
   for (const ozi of oz) {
     nazToSifOzn.set(ozi.nazOznaka, ozi.sifOznaka);
   }
 
-  let veze = [];
+  const veze = [];
   for (const izvi1 of katalog.izvodjaci) {
     for (const izvi2 of izvi1.oznake) {
       const sifOznaka = nazToSifOzn.get(izvi2.naziv);
@@ -77,12 +77,12 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
       });
     }
   }
-  const io = await prisma.izvodjacOznaka.createMany({
+  await prisma.izvodjacOznaka.createMany({
     data: veze,
     skipDuplicates: true,
   });
 
-  let mjk = [];
+  const mjk = [];
   for (const mjk1 of katalog.mjestaKoncerta) {
     const sifMjesto = nazToSifMj.get(mjk1.grad);
     if (sifMjesto === undefined) {
@@ -96,7 +96,7 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
       sifMjesto,
     });
   }
-  const MjKonc = await prisma.mjestoKoncerta.createMany({
+  await prisma.mjestoKoncerta.createMany({
     data: mjk,
     skipDuplicates: true,
   });
@@ -120,7 +120,7 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
   }
 
   const al = await prisma.album.findMany();
-  let mbidToSifAlbum = new Map<string, number>();
+  const mbidToSifAlbum = new Map<string, number>();
   for (const ali of al) {
     mbidToSifAlbum.set(ali.mbid, ali.sifAlbum);
   }

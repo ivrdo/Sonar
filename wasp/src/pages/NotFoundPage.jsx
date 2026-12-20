@@ -28,7 +28,7 @@ export function NotFoundPage() {
         <div className="border-rubovi-1 bg-bijela flex w-full max-w-md flex-col items-center gap-3 rounded-xl border p-6 text-center">
           <p className="text-akcent text-4xl font-extrabold">404</p>
           <h1 className="text-tekst-prva text-xl font-bold">
-            This page doesn't exist
+            This page doesn&apos;t exist
           </h1>
           <p className="text-tekst-druga text-sm">
             The link may be broken, or the page was moved or removed.

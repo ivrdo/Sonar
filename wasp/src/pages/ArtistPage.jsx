@@ -60,7 +60,7 @@ export function ArtistPage() {
   }
 
   // Izdanja: albumi su tipa "Album", a pjesme bez albuma su "Single"
-  const albumi = baza.albumi.map((a, index) => ({
+  const albumi = baza.albumi.map((a) => ({
     albumId: a.sifAlbum,
     id: `album-${a.sifAlbum}`,
     title: a.nazAlbum,
