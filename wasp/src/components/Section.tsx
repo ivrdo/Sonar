@@ -6,7 +6,7 @@ type SectionProps = {
   children: ReactNode;
 };
 
-export function Section({title, action, children} : SectionProps) {
+export function Section({ title, action, children }: SectionProps) {
   return (
     <section className="desktop:gap-2 flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">

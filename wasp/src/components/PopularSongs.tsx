@@ -26,105 +26,118 @@
 import { useState } from "react";
 
 export type Song = {
-    id: number;
-    title: string;
-    album: string;
-    type: "Album" | "EP" | "Single" | "Live";
-    cover: string;
-    rating: number | null; // null ako pjesma još nema ocjena
-    duration: string;
-    liked: boolean;
+  id: number;
+  title: string;
+  album: string;
+  type: "Album" | "EP" | "Single" | "Live";
+  cover: string;
+  rating: number | null; // null ako pjesma još nema ocjena
+  duration: string;
+  liked: boolean;
 };
 
 type PopularSongsProps = {
-    songs: Song[];
-    title?: string; // zadano "Popular songs"
+  songs: Song[];
+  title?: string; // zadano "Popular songs"
 };
 
 type SongRowProps = {
-    number: number;
-    song: Song;
+  number: number;
+  song: Song;
 };
 
 // Jedan red popisa. Pamti je li pjesma lajkana.
 function SongRow({ number, song }: SongRowProps) {
-    const [isLiked, setIsLiked] = useState(song.liked);
+  const [isLiked, setIsLiked] = useState(song.liked);
 
-    return (
-        <li className="flex items-center gap-3 px-4 py-3 desktop:px-3 desktop:py-2">
-            <span className="w-5 text-center text-sm text-tekst-treća desktop:text-[10px]">{number}</span>
+  return (
+    <li className="desktop:px-3 desktop:py-2 flex items-center gap-3 px-4 py-3">
+      <span className="text-tekst-treća desktop:text-[10px] w-5 text-center text-sm">
+        {number}
+      </span>
 
-            <img
-                src={song.cover}
-                alt=""
-                className="h-11 w-11 rounded-lg object-cover desktop:h-8 desktop:w-8"
-            />
+      <img
+        src={song.cover}
+        alt=""
+        className="desktop:h-8 desktop:w-8 h-11 w-11 rounded-lg object-cover"
+      />
 
-            <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold text-tekst-prva desktop:text-[11px]">{song.title}</p>
-                <p className="truncate text-[13px] text-tekst-druga desktop:text-[10px]">
-                    {song.album} · {song.type}
-                </p>
-            </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-tekst-prva desktop:text-[11px] truncate text-[15px] font-semibold">
+          {song.title}
+        </p>
+        <p className="text-tekst-druga desktop:text-[10px] truncate text-[13px]">
+          {song.album} · {song.type}
+        </p>
+      </div>
 
-            {/* Ocjena se prikazuje samo ako postoji (null = pjesma još nema ocjena) */}
-            {song.rating !== null && (
-                <span className="text-sm text-tekst-druga desktop:text-[10px]">★ {song.rating.toFixed(1)}</span>
-            )}
-            <span className="hidden text-sm text-tekst-druga desktop:inline desktop:text-[10px]">{song.duration}</span>
+      {/* Ocjena se prikazuje samo ako postoji (null = pjesma još nema ocjena) */}
+      {song.rating !== null && (
+        <span className="text-tekst-druga desktop:text-[10px] text-sm">
+          ★ {song.rating.toFixed(1)}
+        </span>
+      )}
+      <span className="text-tekst-druga desktop:inline desktop:text-[10px] hidden text-sm">
+        {song.duration}
+      </span>
 
-            <button
-                type="button"
-                onClick={() => setIsLiked(!isLiked)}
-                aria-pressed={isLiked}
-                aria-label={isLiked ? "Remove like" : "Like song"}
-                className={
-                    "flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-akcent-blijedi focus-visible:ring-2 focus-visible:ring-akcent focus-visible:outline-none " +
-                    (isLiked ? "text-akcent" : "text-tekst-prva")
-                }
-            >
-                <span
-                    className="h-4 w-4 bg-current"
-                    style={{
-                        maskImage: `url(${isLiked ? "/dizajn/ikone/heartf.svg" : "/dizajn/ikone/heart.svg"})`,
-                        WebkitMaskImage: `url(${isLiked ? "/dizajn/ikone/heartf.svg" : "/dizajn/ikone/heart.svg"})`,
-                        maskRepeat: "no-repeat",
-                        WebkitMaskRepeat: "no-repeat",
-                        maskSize: "contain",
-                        WebkitMaskSize: "contain",
-                        maskPosition: "center",
-                        WebkitMaskPosition: "center",
-                    }}
-                />
-            </button>
+      <button
+        type="button"
+        onClick={() => setIsLiked(!isLiked)}
+        aria-pressed={isLiked}
+        aria-label={isLiked ? "Remove like" : "Like song"}
+        className={
+          "hover:bg-akcent-blijedi focus-visible:ring-akcent flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:ring-2 focus-visible:outline-none " +
+          (isLiked ? "text-akcent" : "text-tekst-prva")
+        }
+      >
+        <span
+          className="h-4 w-4 bg-current"
+          style={{
+            maskImage: `url(${isLiked ? "/dizajn/ikone/heartf.svg" : "/dizajn/ikone/heart.svg"})`,
+            WebkitMaskImage: `url(${isLiked ? "/dizajn/ikone/heartf.svg" : "/dizajn/ikone/heart.svg"})`,
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
+            maskSize: "contain",
+            WebkitMaskSize: "contain",
+            maskPosition: "center",
+            WebkitMaskPosition: "center",
+          }}
+        />
+      </button>
 
-            <button
-                type="button"
-                aria-label="Add song"
-                className="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-akcent-blijedi focus-visible:ring-2 focus-visible:ring-akcent focus-visible:outline-none"
-            >
-                <img src="/dizajn/ikone/plus.svg" alt="" className="h-4 w-4" />
-            </button>
-        </li>
-    );
+      <button
+        type="button"
+        aria-label="Add song"
+        className="hover:bg-akcent-blijedi focus-visible:ring-akcent flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <img src="/dizajn/ikone/plus.svg" alt="" className="h-4 w-4" />
+      </button>
+    </li>
+  );
 }
-export function PopularSongs({ songs, title = "Popular songs" }: PopularSongsProps) {
-    // Ako nema pjesama, cijeli dio se ne prikazuje
-    if (songs.length === 0) {
-        return null;
-    }
+export function PopularSongs({
+  songs,
+  title = "Popular songs",
+}: PopularSongsProps) {
+  // Ako nema pjesama, cijeli dio se ne prikazuje
+  if (songs.length === 0) {
+    return null;
+  }
 
-    return (
-        <section>
-            <h2 className="mb-3 text-lg font-bold text-tekst-prva desktop:mb-2 desktop:text-xs">{title}</h2>
+  return (
+    <section>
+      <h2 className="text-tekst-prva desktop:mb-2 desktop:text-xs mb-3 text-lg font-bold">
+        {title}
+      </h2>
 
-            <ul className="divide-y divide-rubovi-1 overflow-hidden rounded-xl border border-rubovi-1 bg-bijela">
-                {songs.map((song, index) => (
-                    <SongRow key={song.id} number={index + 1} song={song} />
-                ))}
-            </ul>
-        </section>
-    );
+      <ul className="divide-rubovi-1 border-rubovi-1 bg-bijela divide-y overflow-hidden rounded-xl border">
+        {songs.map((song, index) => (
+          <SongRow key={song.id} number={index + 1} song={song} />
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export default PopularSongs;

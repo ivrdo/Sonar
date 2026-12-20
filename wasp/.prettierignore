@@ -1,2 +1,3 @@
 .wasp
 node_modules
+src/seed/data/katalog.ts

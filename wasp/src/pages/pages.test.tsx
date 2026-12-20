@@ -42,7 +42,9 @@ vi.mock("wasp/client/operations", () => ({
               sifAlbum: 1,
               nazAlbum: "Valovi",
               godinaIzdanja: 2022,
-              pjesme: [{ sifPjesma: 10, nazPjesma: "Bez mjeseca", trajanje: 215 },],
+              pjesme: [
+                { sifPjesma: 10, nazPjesma: "Bez mjeseca", trajanje: 215 },
+              ],
             },
           ],
           pjesme: [],
@@ -78,9 +80,12 @@ vi.mock("wasp/client/operations", () => ({
 
 // Waspov Link zamijenimo običnim <a>
 vi.mock("wasp/client/router", () => ({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Link: ({ to, params, children, ...rest }: any) => (
-    <a href={to.replace(":id", String(params?.id))} {...rest}>{children}</a>
-),
+    <a href={to.replace(":id", String(params?.id))} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 import { UpcomingConcertsSection } from "../components/UpcomingConcertsSection";

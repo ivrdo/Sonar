@@ -43,10 +43,16 @@ import {
 export function ArtistPage() {
   const { id } = useParams();
   // Adresa /artists/:id sadrži mbid izvođača, a query ga prima kao "mbid"
-  const { data: baza, isLoading, error } = useQuery(dohvatiIzvodjaca, { mbid: id });
+  const {
+    data: baza,
+    isLoading,
+    error,
+  } = useQuery(dohvatiIzvodjaca, { mbid: id });
 
   if (isLoading) {
-    return <p className="text-tekst-druga desktop:p-6 p-4">Loading artist...</p>;
+    return (
+      <p className="text-tekst-druga desktop:p-6 p-4">Loading artist...</p>
+    );
   }
 
   if (error || !baza) {
@@ -60,7 +66,7 @@ export function ArtistPage() {
   }
 
   // Izdanja: albumi su tipa "Album", a pjesme bez albuma su "Single"
-  const albumi = baza.albumi.map((a, index) => ({
+  const albumi = baza.albumi.map((a) => ({
     albumId: a.sifAlbum,
     id: `album-${a.sifAlbum}`,
     title: a.nazAlbum,
@@ -153,35 +159,35 @@ export function ArtistPage() {
   };
 
   return (
-      <div className="desktop:p-6 p-4">
-        <ArtistProfileCard
-          image={izvodjac.image}
-          name={izvodjac.name}
-          tags={izvodjac.tags}
-          city={izvodjac.city}
-          rating={izvodjac.rating}
-          ratingsCount={izvodjac.ratingsCount}
-          followers={izvodjac.followers}
-          following={izvodjac.following}
-          liked={izvodjac.liked}
-        />
+    <div className="desktop:p-6 p-4">
+      <ArtistProfileCard
+        image={izvodjac.image}
+        name={izvodjac.name}
+        tags={izvodjac.tags}
+        city={izvodjac.city}
+        rating={izvodjac.rating}
+        ratingsCount={izvodjac.ratingsCount}
+        followers={izvodjac.followers}
+        following={izvodjac.following}
+        liked={izvodjac.liked}
+      />
 
-        <div className="desktop:grid desktop:grid-cols-[1fr_20rem] desktop:items-start mt-6 flex flex-col gap-6">
-          {/* Lijevi stupac */}
-          <div className="min-w-0 space-y-6">
-            {/* Next near you, Ratings & reviews */}
-            <Discography releases={izvodjac.releases} />
-            <PopularSongs songs={izvodjac.songs} />
-          </div>
+      <div className="desktop:grid desktop:grid-cols-[1fr_20rem] desktop:items-start mt-6 flex flex-col gap-6">
+        {/* Lijevi stupac */}
+        <div className="min-w-0 space-y-6">
+          {/* Next near you, Ratings & reviews */}
+          <Discography releases={izvodjac.releases} />
+          <PopularSongs songs={izvodjac.songs} />
+        </div>
 
-          {/* Desni stupac */}
-          <div className="space-y-6">
-            <UpcomingConcerts concerts={izvodjac.concerts} />
-            <AboutArtist description={izvodjac.about} links={izvodjac.links} />
-            {/* Fans also like */}
-          </div>
+        {/* Desni stupac */}
+        <div className="space-y-6">
+          <UpcomingConcerts concerts={izvodjac.concerts} />
+          <AboutArtist description={izvodjac.about} links={izvodjac.links} />
+          {/* Fans also like */}
         </div>
       </div>
+    </div>
   );
 }
 

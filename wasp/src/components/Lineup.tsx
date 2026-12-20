@@ -53,18 +53,19 @@ type LineupProps = {
 };
 
 export function Lineup({ artists }: LineupProps) {
+  // Popis id-eva izvođača koje je korisnica kliknula (zasad samo u ovoj komponenti)
+  const [pratim, setPratim] = useState<(number | string)[]>(
+    artists.filter((a) => a.following).map((a) => a.id),
+  );
 
-    // Popis id-eva izvođača koje je korisnica kliknula (zasad samo u ovoj komponenti)
-    const [pratim, setPratim] = useState<(number | string)[]>(
-        artists.filter((a) => a.following).map((a) => a.id),
+  // Klik na gumb: ako je izvođač na popisu, makni ga, inače ga dodaj
+  function promijeniPracenje(id: number | string) {
+    setPratim((trenutni) =>
+      trenutni.includes(id)
+        ? trenutni.filter((x) => x !== id)
+        : [...trenutni, id],
     );
-
-    // Klik na gumb: ako je izvođač na popisu, makni ga, inače ga dodaj
-    function promijeniPracenje(id: number | string) {
-        setPratim((trenutni) =>
-            trenutni.includes(id) ? trenutni.filter((x) => x !== id) : [...trenutni, id],
-        );
-    }
+  }
 
   return (
     <section>

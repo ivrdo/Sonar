@@ -36,7 +36,11 @@
 */
 
 import { useParams } from "react-router";
-import { useQuery, dohvatiKoncert, prijaviNaKoncert } from "wasp/client/operations";
+import {
+  useQuery,
+  dohvatiKoncert,
+  prijaviNaKoncert,
+} from "wasp/client/operations";
 import { ConcertInfo } from "../components/ConcertInfo";
 import { ApplyBox } from "../components/ApplyBox";
 import { Lineup } from "../components/Lineup";
@@ -47,14 +51,14 @@ import { useState } from "react";
 // Datum kao "Fri 20 Nov 2026" (vrijeme Europe/Zagreb, neovisno o računalu korisnika)
 function datumTekst(datumVrijeme) {
   return new Date(datumVrijeme)
-      .toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "Europe/Zagreb",
-      })
-      .replace(",", "");
+    .toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Europe/Zagreb",
+    })
+    .replace(",", "");
 }
 
 // Vrijeme kao "20:00"

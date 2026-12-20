@@ -13,8 +13,18 @@ const DAN = 24 * 60 * 60 * 1000; // u milisekundama
 
 // Domaći izvođači koji dobivaju korisnički račun (uloga IZVODJAC)
 const IZVODJACI_KORISNICI = [
-  "Felon", "Flare", "Radikal Dub Kolektiv", "KUKU$", "Miach", "Brkovi",
-  "She Loves Pablo", "Porto Morto", "Antenat", "Neon Lies", "Plastika", "High5",
+  "Felon",
+  "Flare",
+  "Radikal Dub Kolektiv",
+  "KUKU$",
+  "Miach",
+  "Brkovi",
+  "She Loves Pablo",
+  "Porto Morto",
+  "Antenat",
+  "Neon Lies",
+  "Plastika",
+  "High5",
 ];
 
 // Mjesta koja dobivaju upravitelja i fiksni kapacitet
@@ -35,18 +45,85 @@ const OCJENE_VOLIM = [3, 4, 4, 5, 5]; // random ocjene za bendove koje voli
 const OCJENE_SVE = [1, 2, 3, 3, 4, 4, 5]; // random ocjene za ostale bendove
 
 const MUSKA_IMENA = [
-  "Ivan", "Marko", "Luka", "Josip", "Ante", "Matej", "Filip", "Petar", "Dario", "Tomislav",
-  "Nikola", "Karlo", "Mario", "Stjepan", "Vedran", "Domagoj", "Hrvoje", "Davor", "Zvonimir", "Borna",
+  "Ivan",
+  "Marko",
+  "Luka",
+  "Josip",
+  "Ante",
+  "Matej",
+  "Filip",
+  "Petar",
+  "Dario",
+  "Tomislav",
+  "Nikola",
+  "Karlo",
+  "Mario",
+  "Stjepan",
+  "Vedran",
+  "Domagoj",
+  "Hrvoje",
+  "Davor",
+  "Zvonimir",
+  "Borna",
 ];
 const ZENSKA_IMENA = [
-  "Ana", "Marija", "Ivana", "Petra", "Lea", "Maja", "Katarina", "Nina", "Sara", "Ema",
-  "Tea", "Lana", "Mia", "Dora", "Iva", "Martina", "Karla", "Nika", "Paula", "Antonija",
+  "Ana",
+  "Marija",
+  "Ivana",
+  "Petra",
+  "Lea",
+  "Maja",
+  "Katarina",
+  "Nina",
+  "Sara",
+  "Ema",
+  "Tea",
+  "Lana",
+  "Mia",
+  "Dora",
+  "Iva",
+  "Martina",
+  "Karla",
+  "Nika",
+  "Paula",
+  "Antonija",
 ];
 const PREZIMENA = [
-  "Horvat", "Kovačević", "Babić", "Marić", "Novak", "Jurić", "Knežević", "Vuković", "Matić", "Tomić",
-  "Kovač", "Pavlović", "Božić", "Blažević", "Grgić", "Pavić", "Radić", "Perić", "Šarić", "Lovrić",
-  "Vidović", "Perković", "Popović", "Bošnjak", "Jukić", "Barišić", "Marušić", "Petrović", "Filipović",
-  "Mikulić", "Đurić", "Žagar", "Cvitković", "Šimunić", "Zorić",
+  "Horvat",
+  "Kovačević",
+  "Babić",
+  "Marić",
+  "Novak",
+  "Jurić",
+  "Knežević",
+  "Vuković",
+  "Matić",
+  "Tomić",
+  "Kovač",
+  "Pavlović",
+  "Božić",
+  "Blažević",
+  "Grgić",
+  "Pavić",
+  "Radić",
+  "Perić",
+  "Šarić",
+  "Lovrić",
+  "Vidović",
+  "Perković",
+  "Popović",
+  "Bošnjak",
+  "Jukić",
+  "Barišić",
+  "Marušić",
+  "Petrović",
+  "Filipović",
+  "Mikulić",
+  "Đurić",
+  "Žagar",
+  "Cvitković",
+  "Šimunić",
+  "Zorić",
 ];
 // Random opisi profila
 const OPISI = [
@@ -67,8 +144,14 @@ const RAZLOZI_ODBIJANJA = [
 ];
 
 type Stanje = KoncertStanje;
-type Popunjenost = "puno" | "jedno_slobodno" | "visoka" | "niska" | "odrzan" | "nema";
-type Spec = { stanje: Stanje; n: number; prijave: Popunjenost; brojMjesta?: number };
+type Popunjenost =
+  "puno" | "jedno_slobodno" | "visoka" | "niska" | "odrzan" | "nema";
+type Spec = {
+  stanje: Stanje;
+  n: number;
+  prijave: Popunjenost;
+  brojMjesta?: number;
+};
 
 // Koncerti po stanjima
 const SPECIFIKACIJE: Spec[] = [
@@ -120,12 +203,17 @@ function termin(danaOdSada: number): Date {
 
 // Jedinstveni QR kod iz ID-ja koncerta i korisnika te random dijela
 function qr(r: () => number, koncert: number, korisnik: number): string {
-  const hex = Math.floor(r() * 0xffffffff).toString(16).padStart(8, "0");
+  const hex = Math.floor(r() * 0xffffffff)
+    .toString(16)
+    .padStart(8, "0");
   return `SONAR-${koncert}-${korisnik}-${hex}`;
 }
 
 // Šalje (najčešće) createMany u batchevima od 1000, da jedan upit ne bude prevelik
-async function upisi<T>(niz: T[], f: (dio: T[]) => Promise<unknown>): Promise<void> {
+async function upisi<T>(
+  niz: T[],
+  f: (dio: T[]) => Promise<unknown>,
+): Promise<void> {
   for (let i = 0; i < niz.length; i += 1000) {
     await f(niz.slice(i, i + 1000));
   }
@@ -134,13 +222,20 @@ async function upisi<T>(niz: T[], f: (dio: T[]) => Promise<unknown>): Promise<vo
 // Za svako stanje koncerta vraća broj iz zadanog raspona dana
 function danaDoKoncerta(stanje: Stanje, r: () => number): number {
   switch (stanje) {
-    case "OTVORENE_PRIJAVE": return cijeli(r, 3, 60);
-    case "POTVRDEN": return cijeli(r, 10, 40);
-    case "PREDLOZEN": return cijeli(r, 20, 60);
-    case "ODRZAN": return -cijeli(r, 3, 60);
-    case "ODBIJEN": return cijeli(r, 15, 60);
-    case "ISTEKAO": return cijeli(r, 20, 60);
-    case "OTKAZAN": return cijeli(r, 5, 40);
+    case "OTVORENE_PRIJAVE":
+      return cijeli(r, 3, 60);
+    case "POTVRDEN":
+      return cijeli(r, 10, 40);
+    case "PREDLOZEN":
+      return cijeli(r, 20, 60);
+    case "ODRZAN":
+      return -cijeli(r, 3, 60);
+    case "ODBIJEN":
+      return cijeli(r, 15, 60);
+    case "ISTEKAO":
+      return cijeli(r, 20, 60);
+    case "OTKAZAN":
+      return cijeli(r, 5, 40);
   }
 }
 

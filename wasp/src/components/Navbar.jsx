@@ -21,7 +21,7 @@ const BROJ_OBAVIJESTI = 2;
         - pretraga: false sakriva polje za pretragu (desktop) i ikone pretrage
           i obavijesti (mobitel); npr. na stranici /login. Zadano: true
 */
-export function Navbar({title="Discover", pretraga = true}) {
+export function Navbar({ title = "Discover", pretraga = true }) {
   // user je null ako korisnik nije prijavljen; nazKorisnik je ime iz Google profila
   const { data: user, isLoading } = useAuth();
 
@@ -79,76 +79,76 @@ export function Navbar({title="Discover", pretraga = true}) {
       {/* Polje za pretragu: SAMO desktop */}
       {/* form + onSubmit: Enter u polju pokreće pretragu; role="search" govori čitačima ekrana da je ovo pretraga */}
       {pretraga && (
-      <form
-        onSubmit={pretrazi}
-        role="search"
-        className="desktop:block relative hidden w-80"
-      >
-        {/* Pozicioniranje SVG ikone unutar lijeve strane input polja za pretragu */}
-        <span className="text-tekst-treća pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </span>
-        {/*
+        <form
+          onSubmit={pretrazi}
+          role="search"
+          className="desktop:block relative hidden w-80"
+        >
+          {/* Pozicioniranje SVG ikone unutar lijeve strane input polja za pretragu */}
+          <span className="text-tekst-treća pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </span>
+          {/*
           Input polje za pretragu:
             - name="q": po tom imenu FormData pronalazi vrijednost polja
             - defaultValue: na /search?q=mjesec polje već prikazuje "mjesec"
             - key: kad se adresa promijeni (npr. tipka Natrag), polje se osvježi
             - type="search": preglednik dodaje gumb za brisanje (x)
         */}
-        <input
-          key={trenutniPojam}
-          name="q"
-          type="search"
-          defaultValue={trenutniPojam}
-          aria-label="Search"
-          placeholder="Search artists, releases, songs, venues"
-          className="border-rubovi-1 bg-pozadinska text-tekst-prva placeholder-tekst-treća focus:bg-bijela focus:ring-akcent w-full rounded-lg border py-1.5 pr-4 pl-9 text-xs transition focus:ring-2 focus:outline-none"
-        />
-      </form>
+          <input
+            key={trenutniPojam}
+            name="q"
+            type="search"
+            defaultValue={trenutniPojam}
+            aria-label="Search"
+            placeholder="Search artists, releases, songs, venues"
+            className="border-rubovi-1 bg-pozadinska text-tekst-prva placeholder-tekst-treća focus:bg-bijela focus:ring-akcent w-full rounded-lg border py-1.5 pr-4 pl-9 text-xs transition focus:ring-2 focus:outline-none"
+          />
+        </form>
       )}
 
       {/* Ikone: SAMO mobitel (povećalo uvijek, zvonce samo prijavljenom korisniku) */}
       {pretraga && (
-      <div className="desktop:hidden flex items-center gap-1">
-        <NavLink
-          // ako u adresi već postoji pojam (npr. /search?q=mjesec), ikona ga zadrži
-          to={
-            trenutniPojam
-              ? `/search?q=${encodeURIComponent(trenutniPojam)}`
-              : "/search"
-          }
-          aria-label="Search"
-          className="flex h-11 w-11 items-center justify-center rounded-lg"
-        >
-          <Ikona ime="search" />
-        </NavLink>
-        {/* Zvonce samo za prijavljenog korisnika (neprijavljeni nema obavijesti) */}
-        {!isLoading && user && (
+        <div className="desktop:hidden flex items-center gap-1">
           <NavLink
-            to="/notifications"
-            aria-label="Notifications"
-            className="relative flex h-11 w-11 items-center justify-center rounded-lg"
+            // ako u adresi već postoji pojam (npr. /search?q=mjesec), ikona ga zadrži
+            to={
+              trenutniPojam
+                ? `/search?q=${encodeURIComponent(trenutniPojam)}`
+                : "/search"
+            }
+            aria-label="Search"
+            className="flex h-11 w-11 items-center justify-center rounded-lg"
           >
-            <Ikona ime="bell" />
-            {/* crveni brojač kao u dizajnu */}
-            <span className="bg-status-crveni absolute top-1 right-1 min-w-[17px] rounded-full px-1 text-center text-[10.5px] leading-[17px] font-bold text-white">
-              {BROJ_OBAVIJESTI}
-            </span>
+            <Ikona ime="search" />
           </NavLink>
-        )}
-      </div>
+          {/* Zvonce samo za prijavljenog korisnika (neprijavljeni nema obavijesti) */}
+          {!isLoading && user && (
+            <NavLink
+              to="/notifications"
+              aria-label="Notifications"
+              className="relative flex h-11 w-11 items-center justify-center rounded-lg"
+            >
+              <Ikona ime="bell" />
+              {/* crveni brojač kao u dizajnu */}
+              <span className="bg-status-crveni absolute top-1 right-1 min-w-[17px] rounded-full px-1 text-center text-[10.5px] leading-[17px] font-bold text-white">
+                {BROJ_OBAVIJESTI}
+              </span>
+            </NavLink>
+          )}
+        </div>
       )}
 
       {/*
