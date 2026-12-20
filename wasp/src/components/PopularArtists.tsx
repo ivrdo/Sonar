@@ -102,7 +102,9 @@ export const PROBNI_IZVODJACI: PopularArtist[] = [
   },
 ];
 
-export function PopularArtistsView({ artists = PROBNI_IZVODJACI } : PopularArtistsViewProps) {
+export function PopularArtistsView({
+  artists = PROBNI_IZVODJACI,
+}: PopularArtistsViewProps) {
   return (
     <Section title="Popular on Sonar" action={SEE_ALL}>
       {/*
@@ -115,9 +117,14 @@ export function PopularArtistsView({ artists = PROBNI_IZVODJACI } : PopularArtis
           - zato gap-y nema (gap-x je razmak između stupaca)
         Veći ekran = više ikona u retku; najmanja širina mijenja se u minmax(...).
       */}
-      <div className="desktop:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] desktop:gap-x-4 grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] grid-rows-1 auto-rows-0 gap-x-3 overflow-hidden">
+      <div className="desktop:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] desktop:gap-x-4 grid auto-rows-0 grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] grid-rows-1 gap-x-3 overflow-hidden">
         {artists.map((a) => (
-          <Link key={a.id} to="/artists/:id" params={{ id: a.id }} className="min-w-0">
+          <Link
+            key={a.id}
+            to="/artists/:id"
+            params={{ id: a.id }}
+            className="min-w-0"
+          >
             <Tile
               variant="round"
               image={a.image}

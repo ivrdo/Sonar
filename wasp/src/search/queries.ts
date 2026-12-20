@@ -2,12 +2,22 @@ import { type Pretrazi } from "wasp/server/operations";
 
 export type SearchResults = {
   izvodjaci: { id: string; naziv: string }[];
-  albumi: { id: number; naziv: string; izvodjac: string; godina: number | null }[];
+  albumi: {
+    id: number;
+    naziv: string;
+    izvodjac: string;
+    godina: number | null;
+  }[];
   pjesme: { id: number; naziv: string; izvodjac: string }[];
   mjesta: { id: number; naziv: string; adresa: string }[];
 };
 
-const PRAZNO: SearchResults = { izvodjaci: [], albumi: [], pjesme: [], mjesta: [] };
+const PRAZNO: SearchResults = {
+  izvodjaci: [],
+  albumi: [],
+  pjesme: [],
+  mjesta: [],
+};
 
 export const pretrazi: Pretrazi<{ pojam: string }, SearchResults> = async (
   { pojam },
@@ -50,7 +60,15 @@ export const pretrazi: Pretrazi<{ pojam: string }, SearchResults> = async (
       izvodjac: a.izvodjac.nazIzvodjaca,
       godina: a.godinaIzdanja,
     })),
-    pjesme: pje.map((p) => ({ id: p.sifPjesma, naziv: p.nazPjesma, izvodjac: p.izvodjac.nazIzvodjaca })),
-    mjesta: mje.map((m) => ({ id: m.sifMjestoKoncerta, naziv: m.nazMjestoKoncerta, adresa: m.adresaMjestoKoncerta })),
+    pjesme: pje.map((p) => ({
+      id: p.sifPjesma,
+      naziv: p.nazPjesma,
+      izvodjac: p.izvodjac.nazIzvodjaca,
+    })),
+    mjesta: mje.map((m) => ({
+      id: m.sifMjestoKoncerta,
+      naziv: m.nazMjestoKoncerta,
+      adresa: m.adresaMjestoKoncerta,
+    })),
   };
 };

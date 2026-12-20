@@ -68,7 +68,8 @@ export function Discography({ releases }: DiscographyProps) {
   const brojLive = releases.filter((r) => r.type === "Live").length;
 
   // Što mreža prikazuje: sve, ili samo izdanja odabrane vrste
-  const prikazano = filter === "all" ? releases : releases.filter((r) => r.type === filter);
+  const prikazano =
+    filter === "all" ? releases : releases.filter((r) => r.type === filter);
 
   return (
     <section>

@@ -57,38 +57,38 @@
 import { Link } from "wasp/client/router";
 
 export function ConcertCard({ id, image, title, date, time, venue }) {
-    return (
-      <Link
-        to="/concerts/:id"
-        params={{ id }}
-        className="border-rubovi-1 bg-bijela hover:bg-akcent-blijedi focus-visible:ring-akcent flex w-full items-center gap-3 rounded-xl border p-2.5 transition focus-visible:ring-2 focus-visible:outline-none"
-      >
-        {/* Slika izvođača. naslov je odmah pored */}
-        {image ? (
-          <img
-            src={image}
-            className="desktop:h-10 desktop:w-10 h-12 w-12 shrink-0 rounded-lg object-cover"
-          />
-        ) : (
-          <div className="bg-akcent-mekani desktop:h-10 desktop:w-10 h-12 w-12 shrink-0 rounded-lg" />
-        )}
-
-        <div className="min-w-0 flex-1">
-          <p className="text-tekst-prva desktop:text-sm truncate text-[15px] font-semibold">
-            {title}
-          </p>
-          <p className="text-tekst-druga desktop:text-xs truncate text-sm">
-            {date} · {time} · {venue}
-          </p>
-        </div>
-
-        {/* Strelica udesno (ikona chev iz dizajna): oznaka da kartica vodi na pojedinosti */}
+  return (
+    <Link
+      to="/concerts/:id"
+      params={{ id }}
+      className="border-rubovi-1 bg-bijela hover:bg-akcent-blijedi focus-visible:ring-akcent flex w-full items-center gap-3 rounded-xl border p-2.5 transition focus-visible:ring-2 focus-visible:outline-none"
+    >
+      {/* Slika izvođača. naslov je odmah pored */}
+      {image ? (
         <img
-          src="/dizajn/ikone/chev.svg"
-          className="h-5 w-5 shrink-0 opacity-60"
+          src={image}
+          className="desktop:h-10 desktop:w-10 h-12 w-12 shrink-0 rounded-lg object-cover"
         />
-      </Link>
-    );
+      ) : (
+        <div className="bg-akcent-mekani desktop:h-10 desktop:w-10 h-12 w-12 shrink-0 rounded-lg" />
+      )}
+
+      <div className="min-w-0 flex-1">
+        <p className="text-tekst-prva desktop:text-sm truncate text-[15px] font-semibold">
+          {title}
+        </p>
+        <p className="text-tekst-druga desktop:text-xs truncate text-sm">
+          {date} · {time} · {venue}
+        </p>
+      </div>
+
+      {/* Strelica udesno (ikona chev iz dizajna): oznaka da kartica vodi na pojedinosti */}
+      <img
+        src="/dizajn/ikone/chev.svg"
+        className="h-5 w-5 shrink-0 opacity-60"
+      />
+    </Link>
+  );
 }
 
 export default ConcertCard;

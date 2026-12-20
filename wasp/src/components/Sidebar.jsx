@@ -38,7 +38,7 @@ export function Sidebar() {
   const { data: user, isLoading } = useAuth();
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 flex-none flex-col justify-between border-r border-rubovi-2 bg-bijela px-6 py-6 desktop:flex">
+    <aside className="border-rubovi-2 bg-bijela desktop:flex sticky top-0 hidden h-screen w-64 flex-none flex-col justify-between border-r px-6 py-6">
       {/* Gornji dio: Naslov aplikacije i navigacija */}
       <div>
         {/* Naziv brenda / aplikacije */}
@@ -79,13 +79,13 @@ export function Sidebar() {
           </button>
         )}
         {!isLoading && !user && (
-        <Link
-          to="/login"
-          className="border-akcent text-akcent hover:bg-akcent-blijedi focus-visible:ring-akcent flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <GoogleIkona />
-          Sign in with Google
-        </Link>
+          <Link
+            to="/login"
+            className="border-akcent text-akcent hover:bg-akcent-blijedi focus-visible:ring-akcent flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <GoogleIkona />
+            Sign in with Google
+          </Link>
         )}
       </div>
     </aside>

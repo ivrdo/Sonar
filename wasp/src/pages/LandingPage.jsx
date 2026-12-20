@@ -44,7 +44,6 @@ export function LandingPage() {
       <HeroBanner /> {/* Početni "Live music near you..." tekst */}
       {/* Filter gumbi: Everything, Concerts, Artists, Venues */}
       <LandingPageFilterButtons active={filter} onChange={setFilter} />
-
       {/* SEKCIJA: Upcoming concerts */}
       {prikazi("concerts") && <UpcomingConcertsSection />}
       {/* SEKCIJA: Popular on Sonar */}

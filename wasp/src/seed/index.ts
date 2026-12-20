@@ -42,7 +42,9 @@ export const seedKatalog: DbSeedFn = async (prisma) => {
   });
 
   const postojeciIzv = new Set(
-    (await prisma.izvodjac.findMany({ select: { mbid: true } })).map((x) => x.mbid),
+    (await prisma.izvodjac.findMany({ select: { mbid: true } })).map(
+      (x) => x.mbid,
+    ),
   );
   for (const el of katalog.izvodjaci) {
     if (postojeciIzv.has(el.mbid)) continue;
