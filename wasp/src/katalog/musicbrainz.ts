@@ -55,7 +55,7 @@ function izvediPoRedu<T>(poziv: () => Promise<T>): Promise<T> {
   return rezultat;
 }
 
-export async function mbGet(putanja: string): Promise<any> {
+export async function mbGet<T>(putanja: string): Promise<T> {
   for (let pokusaj = 0; pokusaj < 3; pokusaj++) {
     let res: Response;
     try {
@@ -77,10 +77,10 @@ export async function mbGet(putanja: string): Promise<any> {
 }
 
 export async function pretraziIzvodjace(ime: string): Promise<MbIzvodjac[]> {
-  const podaci = await mbGet(
+  const podaci = await mbGet<{ artists?: MbArtist[] }>(
     `/artist?query=${encodeURIComponent(ime)}&limit=5&fmt=json`, // TODO: odlučiti koliko kandidata vraćati i treba li ovisiti o kontekstu (npr. UI)
   );
-  return ((podaci.artists ?? []) as MbArtist[]).map((a) => ({
+  return (podaci.artists ?? []).map((a) => ({
     mbid: a.id,
     naziv: a.name,
     drzava: a.country ?? null,
