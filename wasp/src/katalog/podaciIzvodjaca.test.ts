@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { dohvatiAlbume, dohvatiPjesme } from "./dohvat";
-import { dohvatiOznake, dohvatiSlusatelje, LastFmGreska } from "./lastfm";
+import {
+  dohvatiBrojKorisnika,
+  dohvatiOznake,
+  ListenBrainzGreska,
+} from "./listenbrainz";
 import { mbGet } from "./musicbrainz";
 import {
   dohvatiNazivIzvodjaca,
+  KORISNICI_NAJVISE,
   skupiPodatkeIzvodjaca,
-  SLUSATELJI_NAJMANJE,
-  SLUSATELJI_NAJVISE,
 } from "./podaciIzvodjaca";
 
 vi.mock("./dohvat", async (izvornik) => ({
@@ -14,10 +17,10 @@ vi.mock("./dohvat", async (izvornik) => ({
   dohvatiAlbume: vi.fn(),
   dohvatiPjesme: vi.fn(),
 }));
-vi.mock("./lastfm", async (izvornik) => ({
-  ...(await izvornik<typeof import("./lastfm")>()),
+vi.mock("./listenbrainz", async (izvornik) => ({
+  ...(await izvornik<typeof import("./listenbrainz")>()),
+  dohvatiBrojKorisnika: vi.fn(),
   dohvatiOznake: vi.fn(),
-  dohvatiSlusatelje: vi.fn(),
 }));
 vi.mock("./musicbrainz", async (izvornik) => ({
   ...(await izvornik<typeof import("./musicbrainz")>()),
@@ -30,7 +33,7 @@ beforeEach(() => vi.resetAllMocks());
 
 describe("skupiPodatkeIzvodjaca", () => {
   it("skuplja albume s pjesmama, oznake i popularnost", async () => {
-    vi.mocked(dohvatiSlusatelje).mockResolvedValue(SLUSATELJI_NAJVISE);
+    vi.mocked(dohvatiBrojKorisnika).mockResolvedValue(KORISNICI_NAJVISE);
     vi.mocked(dohvatiOznake).mockResolvedValue([{ naziv: "rock", tezina: 1 }]);
     vi.mocked(dohvatiAlbume).mockResolvedValue([
       { mbid: "a1", naziv: "Prvi", godina: 2020 },
@@ -52,20 +55,21 @@ describe("skupiPodatkeIzvodjaca", () => {
     expect(podaci.popularnost).toBeCloseTo(1, 5);
   });
 
-  it("izvođač ispod donje granice dobiva popularnost 0,05", async () => {
-    vi.mocked(dohvatiSlusatelje).mockResolvedValue(SLUSATELJI_NAJMANJE - 100);
+  it("izvođač bez podataka u ListenBrainzu dobiva popularnost 0,05, a dohvat uspijeva", async () => {
+    vi.mocked(dohvatiBrojKorisnika).mockResolvedValue(null);
     vi.mocked(dohvatiOznake).mockResolvedValue([]);
     vi.mocked(dohvatiAlbume).mockResolvedValue([]);
     const podaci = await skupiPodatkeIzvodjaca(MBID);
     expect(podaci.popularnost).toBeCloseTo(0.05, 5);
+    expect(podaci.albumi).toEqual([]);
   });
 
-  it("ne zove MusicBrainz kad Last.fm ne zna izvođača", async () => {
-    vi.mocked(dohvatiSlusatelje).mockRejectedValue(
-      new LastFmGreska("Last.fm: Artist not found"),
+  it("ne zove MusicBrainz kad ListenBrainz javi grešku", async () => {
+    vi.mocked(dohvatiBrojKorisnika).mockRejectedValue(
+      new ListenBrainzGreska("ListenBrainz je vratio 500."),
     );
     await expect(skupiPodatkeIzvodjaca(MBID)).rejects.toBeInstanceOf(
-      LastFmGreska,
+      ListenBrainzGreska,
     );
     expect(dohvatiAlbume).not.toHaveBeenCalled();
   });

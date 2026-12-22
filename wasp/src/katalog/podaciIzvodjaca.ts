@@ -1,6 +1,7 @@
 // Sastavljanje podataka o izvođaču za pozadinski dohvat
 // Bez uvoza iz wasp/server, da ga Vitest može učitati.
 // Pravila su ista kao pri početnom uvozu (scripts/importKatalog.ts).
+// Oznake i popularnost: ListenBrainz (Last.fm traži Pro pretplatu).
 
 import {
   dohvatiAlbume,
@@ -10,17 +11,17 @@ import {
   type DohvacenaPjesma,
 } from "./dohvat";
 import {
+  dohvatiBrojKorisnika,
   dohvatiOznake,
-  dohvatiSlusatelje,
-  popularnostIzSlusatelja,
+  popularnostIzKorisnika,
   type OznakaIzvodjaca,
-} from "./lastfm";
+} from "./listenbrainz";
 import { mbGet, MusicBrainzGreska } from "./musicbrainz";
 
-// Granice iz početnog kataloga (125 izvođača): najmanje Verbalni Delikt, najviše Rihanna.
-// Iste su kao pri uvozu, pa su popularnosti novih izvođača usporedive sa starima.
-export const SLUSATELJI_NAJMANJE = 289;
-export const SLUSATELJI_NAJVISE = 8_570_423;
+// Granice iz ListenBrainza za početnih 125 izvođača kataloga (22. 12. 2026.):
+// najmanje 1 korisnik, najviše Radiohead.
+export const KORISNICI_NAJMANJE = 1;
+export const KORISNICI_NAJVISE = 461_120;
 
 export type PodaciIzvodjaca = {
   albumi: (DohvaceniAlbum & { pjesme: DohvacenaPjesma[] })[];
@@ -40,8 +41,8 @@ export async function dohvatiNazivIzvodjaca(mbid: string): Promise<string> {
 export async function skupiPodatkeIzvodjaca(
   mbid: string,
 ): Promise<PodaciIzvodjaca> {
-  // Prvo Last.fm: ako izvođača ne zna, ne trošimo redove prema MusicBrainzu
-  const slusatelji = await dohvatiSlusatelje(mbid);
+  // Prvo ListenBrainz (ne troši red prema MusicBrainzu)
+  const korisnika = await dohvatiBrojKorisnika(mbid);
   const oznake = await dohvatiOznake(mbid);
 
   const albumi = await dohvatiAlbume(mbid);
@@ -53,10 +54,10 @@ export async function skupiPodatkeIzvodjaca(
   return {
     albumi: sPjesmama,
     oznake,
-    popularnost: popularnostIzSlusatelja(
-      slusatelji,
-      SLUSATELJI_NAJMANJE,
-      SLUSATELJI_NAJVISE,
+    popularnost: popularnostIzKorisnika(
+      korisnika,
+      KORISNICI_NAJMANJE,
+      KORISNICI_NAJVISE,
     ),
   };
 }
