@@ -8,7 +8,7 @@ import { jeMbid } from "./dohvat";
 const LB = "https://api.listenbrainz.org/1";
 const UA =
   process.env.MB_USER_AGENT || "Sonar-FER-student/0.1 (sonarweb@net.hr)";
-const PAUZA_MS = 250;
+const RAZMAK_MS = 1100; // ListenBrainz dopušta najviše jedan poziv u sekundi
 const POPULARNOST_DNO = 0.05;
 const POPULARNOST_VRH = 1;
 
@@ -19,23 +19,49 @@ export type OznakaIzvodjaca = { naziv: string; tezina: number }; // težina od 0
 type LbMetapodaci = { tag?: { artist?: { tag: string; count: number }[] } };
 type LbPopularnost = { total_user_count: number | null };
 
+// Pozivi idu jedan za drugim s razmakom (kao u musicbrainz.ts), pa ni istodobni jobovi ne prekoračuju ograničenje od jednog poziva u sekundi.
+let red: Promise<unknown> = Promise.resolve();
+let zadnjiPoziv = 0;
+
+function izvediPoRedu<T>(poziv: () => Promise<T>): Promise<T> {
+  const rezultat = red.then(async () => {
+    const cekaj = zadnjiPoziv + RAZMAK_MS - Date.now();
+    if (cekaj > 0) await new Promise((r) => setTimeout(r, cekaj));
+    try {
+      return await poziv();
+    } finally {
+      zadnjiPoziv = Date.now();
+    }
+  });
+  red = rezultat.catch(() => undefined);
+  return rezultat;
+}
+
 async function lbZahtjev<T>(putanja: string, tijelo?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${LB}${putanja}`, {
-      method: tijelo === undefined ? "GET" : "POST",
-      headers: {
-        "User-Agent": UA,
-        Accept: "application/json",
-        ...(tijelo === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
-      signal: AbortSignal.timeout(10_000),
-    });
+    res = await izvediPoRedu(() =>
+      fetch(`${LB}${putanja}`, {
+        method: tijelo === undefined ? "GET" : "POST",
+        headers: {
+          "User-Agent": UA,
+          Accept: "application/json",
+          ...(tijelo === undefined
+            ? {}
+            : { "Content-Type": "application/json" }),
+        },
+        body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
+        signal: AbortSignal.timeout(10_000),
+      }),
+    );
   } catch {
     throw new ListenBrainzGreska("ListenBrainz nije dostupan.");
   }
-  await new Promise((r) => setTimeout(r, PAUZA_MS));
+  if (res.status === 429) {
+    throw new ListenBrainzGreska(
+      "ListenBrainz je ograničio broj zahtjeva (429).",
+    );
+  }
   if (!res.ok) {
     throw new ListenBrainzGreska(`ListenBrainz je vratio ${res.status}.`);
   }
