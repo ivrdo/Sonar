@@ -65,7 +65,7 @@ export function App() {
 
 /*
     Gornja traka ovisi o adresi:
-        - podstranice (/concerts/..., /artists/..., /albums/...) imaju SubpageHeader sa strelicom natrag
+        - podstranice (/concerts/..., /artists/..., /albums/..., /songs/...) imaju SubpageHeader sa strelicom natrag
         - sve ostale imaju Navbar s naslovom i poljem za pretragu
  */
 function GornjaTraka({ pathname }: { pathname: string }) {
@@ -91,6 +91,13 @@ function GornjaTraka({ pathname }: { pathname: string }) {
   if (pathname.startsWith("/albums/")) {
     return (
       <SubpageHeader title="Album">
+        <IkonaGumb ikona="share" label="Share" />
+      </SubpageHeader>
+    );
+  }
+  if (pathname.startsWith("/songs/")) {
+    return (
+      <SubpageHeader title="Song">
         <IkonaGumb ikona="share" label="Share" />
       </SubpageHeader>
     );
