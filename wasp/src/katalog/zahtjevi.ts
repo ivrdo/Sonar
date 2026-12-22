@@ -3,6 +3,7 @@ import { HttpError } from "wasp/server";
 import { dohvatiPodatkeIzvodjaca } from "wasp/server/jobs";
 import type {
   DodajIzvodjaca,
+  DohvatiStanjeZahtjeva,
   PretraziMusicBrainz,
 } from "wasp/server/operations";
 import { jeMbid } from "./dohvat";
@@ -139,4 +140,20 @@ export const dodajIzvodjaca: DodajIzvodjaca<
     );
   }
   return { mbid, stanjeDohvata: "U_OBRADI" };
+};
+
+export const dohvatiStanjeZahtjeva: DohvatiStanjeZahtjeva<
+  { mbid: string },
+  StanjeZahtjeva | null
+> = async (args, context) => {
+  if (!context.user) {
+    throw new HttpError(401, "Za zahtjev za izvođača morate biti prijavljeni.");
+  }
+  if (!jeMbid(args?.mbid)) {
+    throw new HttpError(400, "Neispravan MBID izvođača.");
+  }
+  return context.entities.Izvodjac.findUnique({
+    where: { mbid: args.mbid.toLowerCase() },
+    select: { mbid: true, stanjeDohvata: true },
+  });
 };

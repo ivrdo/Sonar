@@ -1,6 +1,7 @@
-import { type Spec, action, job } from "@wasp.sh/spec";
+import { type Spec, action, job, query } from "@wasp.sh/spec";
 import {
   dodajIzvodjaca,
+  dohvatiStanjeZahtjeva,
   pretraziMusicBrainz,
 } from "./zahtjevi" with { type: "ref" };
 import { dohvatiPodatkeIzvodjaca } from "./poslovi" with { type: "ref" };
@@ -19,4 +20,5 @@ export const musicbrainzSpec: Spec = [
       "Stavka",
     ],
   }),
+  query(dohvatiStanjeZahtjeva, { entities: ["Izvodjac"] }),
 ];
