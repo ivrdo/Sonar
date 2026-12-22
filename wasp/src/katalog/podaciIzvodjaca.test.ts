@@ -5,11 +5,12 @@ import {
   dohvatiOznake,
   ListenBrainzGreska,
 } from "./listenbrainz";
-import { mbGet } from "./musicbrainz";
+import { mbGet, MusicBrainzGreska } from "./musicbrainz";
 import {
   dohvatiNazivIzvodjaca,
   KORISNICI_NAJVISE,
   skupiPodatkeIzvodjaca,
+  ponoviPrivremeno,
 } from "./podaciIzvodjaca";
 
 vi.mock("./dohvat", async (izvornik) => ({
@@ -87,5 +88,31 @@ describe("dohvatiNazivIzvodjaca", () => {
       "Neispravan MBID",
     );
     expect(mbGet).not.toHaveBeenCalled();
+  });
+});
+
+describe("ponoviPrivremeno", () => {
+  it("ponavlja kod privremenih grešaka i vraća rezultat", async () => {
+    const poziv = vi
+      .fn()
+      .mockRejectedValueOnce(new MusicBrainzGreska("zauzet", true))
+      .mockRejectedValueOnce(new ListenBrainzGreska("429"))
+      .mockResolvedValue("ok");
+    expect(await ponoviPrivremeno(poziv, 3, 0)).toBe("ok");
+    expect(poziv).toHaveBeenCalledTimes(3);
+  });
+
+  it("odustaje nakon zadanog broja pokušaja", async () => {
+    const poziv = vi.fn().mockRejectedValue(new MusicBrainzGreska("zauzet"));
+    await expect(ponoviPrivremeno(poziv, 3, 0)).rejects.toBeInstanceOf(
+      MusicBrainzGreska,
+    );
+    expect(poziv).toHaveBeenCalledTimes(3);
+  });
+
+  it("ne ponavlja greške koje nisu privremene", async () => {
+    const poziv = vi.fn().mockRejectedValue(new Error("loš podatak"));
+    await expect(ponoviPrivremeno(poziv, 3, 0)).rejects.toThrow("loš podatak");
+    expect(poziv).toHaveBeenCalledTimes(1);
   });
 });

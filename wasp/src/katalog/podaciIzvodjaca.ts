@@ -13,6 +13,7 @@ import {
 import {
   dohvatiBrojKorisnika,
   dohvatiOznake,
+  ListenBrainzGreska,
   popularnostIzKorisnika,
   type OznakaIzvodjaca,
 } from "./listenbrainz";
@@ -60,4 +61,23 @@ export async function skupiPodatkeIzvodjaca(
       KORISNICI_NAJVISE,
     ),
   };
+}
+
+// Ponavlja poziv samo kod privremenih grešaka vanjskih servisa (preopterećenje, nedostupnost).
+// Svaka druga greška odmah izlazi van.
+export async function ponoviPrivremeno<T>(
+  poziv: () => Promise<T>,
+  pokusaja = 3,
+  cekanjeMs = 20_000,
+): Promise<T> {
+  for (let pokusaj = 1; ; pokusaj++) {
+    try {
+      return await poziv();
+    } catch (e) {
+      const privremena =
+        e instanceof MusicBrainzGreska || e instanceof ListenBrainzGreska;
+      if (!privremena || pokusaj >= pokusaja) throw e;
+      await new Promise((r) => setTimeout(r, cekanjeMs));
+    }
+  }
 }

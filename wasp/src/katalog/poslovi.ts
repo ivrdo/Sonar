@@ -1,7 +1,11 @@
 // Pozadinski dohvat izvođača
 import { prisma } from "wasp/server";
 import type { DohvatiPodatkeIzvodjaca } from "wasp/server/jobs";
-import { skupiPodatkeIzvodjaca, type PodaciIzvodjaca } from "./podaciIzvodjaca";
+import {
+  skupiPodatkeIzvodjaca,
+  type PodaciIzvodjaca,
+  ponoviPrivremeno,
+} from "./podaciIzvodjaca";
 
 // Vanjski podaci su već dohvaćeni, pa je ovo jedna kratka transakcija: ili se upiše sve ili ništa
 async function upisiPodatke(mbid: string, podaci: PodaciIzvodjaca) {
@@ -103,13 +107,14 @@ export const dohvatiPodatkeIzvodjaca: DohvatiPodatkeIzvodjaca<
   }
 
   try {
-    const podaci = await skupiPodatkeIzvodjaca(mbid);
+    const podaci = await ponoviPrivremeno(() => skupiPodatkeIzvodjaca(mbid));
+    // const podaci = await skupiPodatkeIzvodjaca(mbid);
     await upisiPodatke(mbid, podaci);
     return { stanje: "DOHVACEN" };
   } catch (e) {
     console.error(
       `Dohvat izvođača ${mbid} nije uspio:`,
-      e instanceof Error ? e.message : "nepoznata greška",
+      e instanceof Error ? (e.stack ?? e.message) : "nepoznata greška",
     );
     await context.entities.Izvodjac.update({
       where: { mbid },
