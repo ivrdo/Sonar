@@ -92,7 +92,7 @@ export function AboutArtist({ description, links }: AboutProps) {
 
         {/* Izvori podataka su isti za sve izvođače, pa nisu prop */}
         <p className="text-tekst-druga desktop:text-[10px] mt-3 text-xs">
-          Data: MusicBrainz · Last.fm · Image: fanart.tv
+          Data: MusicBrainz · Last.fm · ListenBrainz · Image: fanart.tv
         </p>
       </div>
     </section>
