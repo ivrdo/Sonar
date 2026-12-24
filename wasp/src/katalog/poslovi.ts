@@ -108,7 +108,6 @@ export const dohvatiPodatkeIzvodjaca: DohvatiPodatkeIzvodjaca<
 
   try {
     const podaci = await ponoviPrivremeno(() => skupiPodatkeIzvodjaca(mbid));
-    // const podaci = await skupiPodatkeIzvodjaca(mbid);
     await upisiPodatke(mbid, podaci);
     return { stanje: "DOHVACEN" };
   } catch (e) {
