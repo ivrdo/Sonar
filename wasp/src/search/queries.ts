@@ -32,7 +32,7 @@ export const pretrazi: Pretrazi<{ pojam: string }, SearchResults> = async (
   // Promise.all: sva četiri upita idu u bazu istodobno, ne jedan za drugim
   const [izv, alb, pje, mje] = await Promise.all([
     context.entities.Izvodjac.findMany({
-      where: { nazIzvodjaca: sadrzi },
+      where: { nazIzvodjaca: sadrzi, stanjeDohvata: "DOHVACEN" },
       orderBy: { popularnost: "desc" },
       take: 10,
     }),
