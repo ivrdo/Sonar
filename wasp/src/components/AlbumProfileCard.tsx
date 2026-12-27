@@ -3,14 +3,18 @@
     Kartica albuma na vrhu stranice albuma: naslovnica lijevo, a desno vrsta i godina,
     naslov, izvođač (poveznica na njegovu stranicu), broj pjesama i trajanje.
     Isti izgled kao ArtistProfileCard, samo je slika kvadratna, a ne okrugla.
-    Ocjena i gumbi Like dodaju se kad bude gotova komponenta ocjena.
+    Ocjenu i Like dohvaća query dohvatiOcjene.
 
-    Props: cover, title, artist, artistMbid, year (može biti null),
+    Props: sifStavka, cover, title, artist, artistMbid, year (može biti null),
     songCount, duration (npr. "42 min", prazno ako nije poznato)
 */
+import { dohvatiOcjene, useQuery } from "wasp/client/operations";
 import { Link } from "wasp/client/router";
+import { GumbSvidja } from "../ocjene/GumbSvidja";
+import { ProsjekTekst } from "../ocjene/ProsjekTekst";
 
 type AlbumProfileCardProps = {
+  sifStavka: number;
   cover: string;
   title: string;
   artist: string;
@@ -21,6 +25,7 @@ type AlbumProfileCardProps = {
 };
 
 export function AlbumProfileCard({
+  sifStavka,
   cover,
   title,
   artist,
@@ -29,6 +34,8 @@ export function AlbumProfileCard({
   songCount,
   duration,
 }: AlbumProfileCardProps) {
+  const { data: ocjene } = useQuery(dohvatiOcjene, { sifStavka });
+
   return (
     <section className="border-rubovi-1 bg-bijela rounded-xl border p-4">
       <div className="flex items-center gap-4">
@@ -56,7 +63,14 @@ export function AlbumProfileCard({
             {` · ${songCount} ${songCount === 1 ? "song" : "songs"}`}
             {duration ? ` · ${duration}` : ""}
           </p>
+          <p className="text-tekst-druga desktop:text-[11px] text-[15px]">
+            <ProsjekTekst ocjene={ocjene} />
+          </p>
         </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        <GumbSvidja sifStavka={sifStavka} svidja={ocjene?.svidja ?? false} />
       </div>
     </section>
   );
