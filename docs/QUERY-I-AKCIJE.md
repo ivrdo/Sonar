@@ -22,6 +22,14 @@ Ovaj dokument popisuje sve operacije aplikacije Sonar. Operacije se deklariraju 
 | `dohvatiIzvodjaca` | query | `operations/izvodjacQueries.ts` | Izvodjac, Album, Pjesma | ne | `/artists/:id` |
 | `dohvatiKoncert` | query | `operations/koncertQueries.ts` | Koncert, MjestoKoncerta, Izvodjac, PrijavaNaKoncert | ne (prijavljeni dobiva i svoju prijavu) | `concerts/:id` |
 | `prijaviNaKoncert` | akcija | `operations/prijave.ts` | Koncert, PrijavaNaKoncert, Korisnik | da | `/concerts/:id` (gumb Apply) |
+| `dohvatiOcjene` | query | `ocjene/operations.ts` | Ocjena, Svidja | ne (prijavljeni dobiva i svoju ocjenu) | `/artists/:id`, `/albums/:id` |
+| `dohvatiSazetkeStavki` | query | `ocjene/operations.ts` | Ocjena, Svidja | ne | `/artists/:id`, `/albums/:id` (popis pjesama) |
+| `dohvatiRecenzije` | query | `ocjene/operations.ts` | Recenzija, Ocjena | ne | `/artists/:id`, `/albums/:id` |
+| `spremiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena, Stavka | da | `/artists/:id`, `/albums/:id` |
+| `postaviSvidja` | akcija | `ocjene/operations.ts` | Svidja, Stavka | da | `/artists/:id`, `/albums/:id` |
+| `objaviRecenziju` | akcija | `ocjene/operations.ts` | Recenzija, Stavka | da | `/artists/:id`, `/albums/:id` |
+| `obrisiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena | da | `/artists/:id`, `/albums/:id` |
+| `obrisiRecenziju` | akcija | `ocjene/operations.ts` | Recenzija | da | `/artists/:id`, `/albums/:id` |
 
 Uz operacije postoji i **hook** onBeforeLogin i **skripte za bazu**.
 
@@ -197,6 +205,110 @@ Unique indeks `uq_aktivna_prijava` u bazi dodatna je zaštita od duplikata.
 
 **Napomena:** akcija koristi `prisma` uvezen iz `wasp/server` (zbog `$transaction`), a ne `context.entities`. 
 Entiteti navedeni u `main.wasp.ts` zato se u transakciji ne koriste, ali ostaju deklarirani.
+
+## `dohvatiOcjene`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number }` |
+| **Izlaz** | `{ prosjek, broj, raspodjela, mojaOcjena, svidja }` |
+
+Ocjene izvođača, albuma ili pjesme (F-012). `prosjek` je `null` dok nema ocjena, `raspodjela` je broj ocjena od 1 do 5. `mojaOcjena` i `svidja` odnose se na trenutačnog korisnika, a neprijavljenom su `null` i `false`.
+
+**Moguće greške:** 400 (neispravna šifra stavke).
+
+## `dohvatiSazetkeStavki`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavke: number[] }` |
+| **Izlaz** | `{ sifStavka, prosjek, svidja }[]` |
+
+Prosjek i oznaka „sviđa mi se” za više stavki odjednom (popis pjesama), najviše 500.
+
+**Moguće greške:** 400 (neispravan ili predug popis).
+
+## `dohvatiRecenzije`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number, koliko: number }` |
+| **Izlaz** | `{ ukupno, recenzije, mojTekst }` |
+
+Vidljive recenzije stavke, najnovije prve (F-013). O autoru se vraća samo ime. Uklonjene recenzije ne vraćaju se nikome.
+
+**Moguće greške:** 400 (neispravna šifra stavke ili broj recenzija).
+
+## `spremiOcjenu`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number, ocjena: number }` |
+| **Izlaz** | nema |
+
+Sprema ocjenu trenutačnog korisnika. Ponovna ocjena mijenja prethodnu.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 404 (stavka ne postoji), 400 (stavka je koncert ili ocjena nije cijeli broj od 1 do 5).
+
+## `postaviSvidja`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number, svidja: boolean }` |
+| **Izlaz** | nema |
+
+Postavlja ili uklanja oznaku „sviđa mi se”. Klijent šalje željeno stanje, pa ponovljen zahtjev ne mijenja ishod.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 404 (stavka ne postoji), 400 (stavka je koncert ili `svidja` nije boolean).
+
+## `objaviRecenziju`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number, tekst: string }` |
+| **Izlaz** | nema |
+
+Objavljuje recenziju ili mijenja tekst postojeće vidljive. Recenzija koju je moderator uklonio ostaje uklonjena. Istodobne objave rješava indeks `uq_vidljiva_recenzija`.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 404 (stavka ne postoji), 400 (stavka je koncert ili tekst je prazan ili dulji od 3000 znakova).
+
+## `obrisiOcjenu`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number }` |
+| **Izlaz** | nema |
+
+Briše ocjenu trenutačnog korisnika. Ako ocjene nema, ne radi ništa.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (neispravna šifra stavke).
+
+## `obrisiRecenziju`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/ocjene/operations.ts` |
+| **Ulaz** | `{ sifStavka: number }` |
+| **Izlaz** | nema |
+
+Trajno briše vidljivu recenziju trenutačnog korisnika. S recenzijom se brišu i njezine prijave sadržaja, pa brisanje nije dopušteno dok je neka prijava u stanju `PRIJAVLJENO` ili `U_OBRADI`. Recenzija koju je moderator uklonio ne briše se.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (neispravna šifra stavke), 409 (recenzija ima otvorenu prijavu).
 
 ## `Hook onBeforeLogin`
 

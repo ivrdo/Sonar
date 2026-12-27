@@ -166,6 +166,7 @@ Ova pravila ugrađujemo u bazu (ograničenja, okidači) ili u aplikaciju:
 11. **Privremena suspenzija** nakon zadanog broja uklonjenih sadržaja. Broj i trajanje podešava administrator (`PRAVILO_SUSTAVA`).
 12. **Prijedlog koncerta istječe** ako ga upravitelj ne obradi do `rokZaPotvrdu`.
 13. **Dopuštene vrijednosti stanja** (odjeljak 5) izražavaju se nabrajanjem ili s `CHECK`.
+14. **Jedna vidljiva recenzija po korisniku i stavci** (jedinstvenost para, uz izuzetak uklonjenih recenzija). Ponovna objava mijenja tekst postojeće.
 
 ## 8. Otvorena pitanja
 

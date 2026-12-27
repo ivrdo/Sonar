@@ -10,9 +10,10 @@ Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog k
 
 - pravilo gumba „Apply” na stranici koncerta (`izracunajStanjeButton` u `src/operations/pomocno.ts`): stanja `APPLY`, `PRIJAVLJEN`, `POPUNJENO` i `ZATVORENO` te njihov redoslijed;
 - komponentu `ConcertCard`: prikaz naslova, datuma, vremena i mjesta te poveznicu na stranicu koncerta;
-- sekcije landinga (nadolazeći koncerti, popularni izvođači, mjesta), cijelu stranicu landinga te stranice koncerta i izvođača.
+- sekcije landinga (nadolazeći koncerti, popularni izvođači, mjesta), cijelu stranicu landinga te stranice koncerta i izvođača;
+- ocjene, „sviđa mi se” i recenzije (`src/ocjene`): pravila ocjene i recenzije te ponašanje sučelja pri kliku i objavi.
 
-Stranice se crtaju u običan HTML tekst (`renderToStaticMarkup` iz Reacta), a Waspovi moduli (`useQuery`, `Link`) zamijenjeni su lažnima. Testovi stoga ne trebaju poslužitelj ni bazu: provjerava se kako se prikazuju podaci koje bi vratili queryji. Što točno vraćaju queryji, ovdje se ne ispituje.
+Stranice se crtaju u običan HTML tekst (`renderToStaticMarkup` iz Reacta), osim testova u `src/ocjene`, koji komponente crtaju u jsdom-u radi ispitivanja klikova, a Waspovi moduli (`useQuery`, `Link`) zamijenjeni su lažnima. Testovi stoga ne trebaju poslužitelj ni bazu: provjerava se kako se prikazuju podaci koje bi vratili queryji. Što točno vraćaju queryji, ovdje se ne ispituje.
 
 **Poslužiteljski kod nije pokriven automatiziranim testovima.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcija `prijaviNaKoncert` zato se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2).
 
@@ -39,6 +40,16 @@ Oznaka **CT-xx** označava automatizirani test (poveznica vodi na izvorni kod te
 | CT-11 | `ConcertDetailPage`: prikaz koncerta (F-024) | Lažni `dohvatiKoncert` vraća koncert s izvođačima „Orbita” i „Kiša u Svibnju” i stanjem gumba `APPLY`. | Naslov je „Orbita + Kiša u Svibnju”, a gumb piše „Apply”. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
 | CT-12 | `ArtistPage`: prikaz izvođača (F-008) | Lažni `dohvatiIzvodjaca` vraća izvođača „Orbita” s albumom „Valovi” i pjesmom „Bez mjeseca”. | Prikazani su ime izvođača, album u diskografiji i pjesma s albuma. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
 | CT-13 | `LandingPage`: prikaz sekcija (F-001) | Lažni `useQuery` vraća koncert, izvođača i mjesto; lažni `useAuth` vraća da nitko nije prijavljen. | Prikazane su sekcije nadolazećih koncerata, popularnih izvođača i mjesta. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
+| CT-31 | Pravilo ocjene (F-012) | 1 do 5; zatim 0, 6, -1, 4.5, `NaN`, "5", `null`. | Prihvaćaju se samo cijeli brojevi od 1 do 5. | Test prošao. | Prošlo | `wasp test client run`; [pravila.test.ts](../wasp/src/ocjene/pravila.test.ts) |
+| CT-32 | Pravilo recenzije (F-013) | Prazan tekst; 3000 i 3001 znak. | Prazan i predug tekst se odbijaju. | Test prošao. | Prošlo | `wasp test client run`; [pravila.test.ts](../wasp/src/ocjene/pravila.test.ts) |
+| CT-33 | Sažetak ocjena (F-012) | Tri ocjene 5 i jedna 2; bez ocjena. | Prosjek 4.25, broj 4 i točna raspodjela; bez ocjena prosjek je `null`. | Test prošao. | Prošlo | `wasp test client run`; [pravila.test.ts](../wasp/src/ocjene/pravila.test.ts) |
+| CT-34 | `OcjeneIRecenzije` bez prijave (F-012, F-013) | Neprijavljeni korisnik; recenzija s HTML oznakama u tekstu. | Vide se prosjek, recenzija kao običan tekst i ime autora te poveznica na prijavu; zvjezdica za ocjenjivanje nema. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-35 | Klik na zvjezdicu (F-012) | Prijavljeni korisnik bira ocjenu 4. | Poziva se `spremiOcjenu` s ocjenom 4. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-36 | Objava recenzije (F-013) | Samo razmaci; zatim „Super.” | Prazna se ne šalje i prikazuje se poruka; ispravna se šalje i obrazac se zatvara. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-37 | Neuspjela objava recenzije (F-013) | Akcija vraća 403. | Prikazuje se poruka, a upisani tekst ostaje u obrascu. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-38 | `GumbSvidja` (F-012) | Prijavljeni i neprijavljeni korisnik. | Prijavljenom se šalje suprotno stanje, a za neprijavljenog se ne šalje ništa. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-39 | Brisanje ocjene (F-012) | Korisnik s ocjenom 4 i korisnik bez ocjene. | „Remove rating” poziva `obrisiOcjenu`; bez vlastite ocjene i recenzije nema gumba za brisanje. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-40 | Brisanje recenzije (F-013) | Korisnik s recenzijom; akcija vraća 409. | Briše se tek nakon potvrde; za prijavljenu recenziju prikazuje se objašnjenje. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
 
 ### Ručni slučajevi (javna adresa)
 
@@ -60,6 +71,14 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 | ST-12 | Istodobne prijave na zadnje mjesto (NF-07) | Koncert s jednim slobodnim mjestom; dva različita računa. | Točno jedna prijava uspijeva; broj aktivnih prijava jednak je broju mjesta. | Dva računa u dva preglednika kliknula su „Apply” na koncertu 2 (jedno slobodno mjesto), a klik je zakazan skriptom za isti trenutak (oko 17:30:31). Jedan zahtjev odbijen je s kodom 409 i porukom „Nema slobodnih mjesta, koncert je popunjen.”, a u drugom je gumb prešao u „Show ticket”. U bazi je nastala jedna nova prijava (`sifPrijavaNa` 818), a koncert 2 ima 30 aktivnih prijava od 30 mjesta (0 slobodnih). Redoslijed dolaska zahtjeva na poslužitelj nije mjeren, pa slučaj potvrđuje ishod (kapacitet nije premašen), a ne da su zahtjevi stigli u istom trenutku. | Prošlo | Pripremiti koncert (broj mjesta = broj aktivnih prijava + 1); u dva preglednika prijaviti različite račune; istodobno kliknuti „Apply”; u bazi provjeriti broj aktivnih prijava na koncert (prijave koje nisu `OTKAZAN`). |
 | ST-13 | Nepostojeći koncert | Adresa `/concerts/99999`. | Prikazuje se poruka „Concert not found.” | Prikazala se poruka „Concert not found.” | Prošlo | Otvoriti adresu; provjeriti poruku. |
 | ST-14 | Responzivnost glavnog toka (NF-09) | Širina 375 px i širina računala. | Landing, pretraga, izvođač i koncert čitljivi su bez vodoravnog pomicanja; na mobitelu je vidljiva donja navigacija. | Kako je očekivano. | Prošlo | U alatima preglednika postaviti širinu 375 px; proći glavni tok; ponoviti na računalu. |
+| ST-25 | Ocjenjivanje i ponovna ocjena (F-012) | Prijavljeni slušatelj; izvođač i album. | Ocjena ostaje nakon osvježavanja; nova zamjenjuje staru, a broj ocjena se ne poveća drugi put. | Nije pokrenuto | Nije pokrenuto | Otvoriti izvođača; kliknuti 4. zvjezdicu; osvježiti; kliknuti 2. zvjezdicu; provjeriti broj ocjena; ponoviti na albumu. |
+| ST-26 | „Sviđa mi se” neovisno o ocjeni (F-012) | Prijavljeni slušatelj; izvođač, album i pjesma u popisu. | Srce ostaje označeno nakon osvježavanja; uklanjanje ne mijenja ocjenu. | Nije pokrenuto | Nije pokrenuto | Kliknuti Like; osvježiti; ponovno kliknuti; provjeriti ocjenu; isto za srce uz pjesmu. |
+| ST-27 | Ocjena izvan raspona (F-012) | Zahtjev `spremi-ocjenu` s ocjenom 6. | Poslužitelj vraća 400, ocjena nije promijenjena. | Nije pokrenuto | Nije pokrenuto | Kao prijavljeni korisnik poslati zahtjev iz konzole preglednika; provjeriti odgovor. |
+| ST-28 | Objava recenzije (F-013) | Dva računa. | Recenzija je drugom korisniku i neprijavljenom vidljiva uz ime autora, bez e-pošte. | Nije pokrenuto | Nije pokrenuto | Objaviti recenziju; otvoriti istu stranicu drugim računom i bez prijave. |
+| ST-29 | Prazna recenzija (F-013) | Samo razmaci. | Prikazuje se poruka, recenzija nije spremljena. | Nije pokrenuto | Nije pokrenuto | Otvoriti „Write a review”; upisati razmake; odabrati „Publish review”. |
+| ST-30 | Ocjenjivanje bez prijave (NF-02) | Neprijavljeni korisnik. | Ocjene i recenzije su vidljive, umjesto ocjenjivanja je poveznica na prijavu, a klik na srce vodi na `/login`. | Nije pokrenuto | Nije pokrenuto | Odjaviti se; otvoriti izvođača; provjeriti dio „Ratings & reviews”; kliknuti srce. |
+| ST-31 | Brisanje ocjene (F-012) | Prijavljeni slušatelj s ocjenom. | Ocjena je uklonjena i nakon osvježavanja, broj ocjena je manji za jedan, a recenzija i Like ostaju. | Nije pokrenuto | Nije pokrenuto | Odabrati „Remove rating”; osvježiti; provjeriti broj ocjena. |
+| ST-32 | Brisanje recenzije (F-013) | Prijavljeni slušatelj s recenzijom koja nije prijavljena, zatim s prijavljenom. | Prva se briše nakon potvrde i nije vidljiva nikome; druga ostaje, uz poruku. | Nije pokrenuto | Nije pokrenuto | Odabrati „Delete review” pa „Yes, delete”; osvježiti; ponoviti s recenzijom koja ima otvorenu prijavu. |
 
 ## 5.3 Provedena ispitivanja i rezultati
 
@@ -73,6 +92,7 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 | ST-02, ST-08, ST-10, ST-11 | 18.11.2026., master nakon PR-a #31 (točan commit nije provjeren) | Javna adresa; stanje baze provjereno upitima iz IntelliJa | Rezultati upisani u poglavlju 5.2 | – |
 | ST-12 | 18.11.2026., master nakon PR-a #31 (točan commit nije provjeren) | Javna adresa; dva računa u dva preglednika, stanje baze provjereno upitima iz IntelliJa | Rezultat upisan u poglavlju 5.2 | – |
 | ST-03 | 18.11.2026., master nakon PR-a #31 (točan commit nije provjeren) | Javna adresa; status računa postavljen i vraćen u bazi upitima iz IntelliJa | Rezultat upisan u poglavlju 5.2 | – |
+| CT-31 do CT-40 | 27.12.2026., grana `ocjene_like_recenzije` (nakon `cdc1fbf`) | Lokalno, Vitest | Svi slučajevi prošli (15 testova, 2 testne datoteke); ukupno 30 od 30 testova klijenta | Izvorni kod testova u `wasp/src/ocjene` |
 
 Nakon ispitivanja prijava iz ST-12 (koncert 2) je otkazana, a status računa iz ST-03 vraćen je na `aktivan`. Prijava iz ST-08 (koncert 18) ostala je u bazi.
 
