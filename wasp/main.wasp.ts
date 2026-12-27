@@ -11,6 +11,7 @@ import { musicbrainzSpec } from "./src/katalog/musicbrainz.wasp";
 import { landingSpec } from "./src/landing/landing.wasp";
 import { searchSpec } from "./src/search/search.wasp";
 import { katalogSpec } from "./src/katalog/katalog.wasp";
+import { ocjeneSpec } from "./src/ocjene/ocjene.wasp";
 import { LandingPage } from "./src/pages/LandingPage" with { type: "ref" };
 import { ConcertDetailPage } from "./src/pages/ConcertDetailPage" with { type: "ref" };
 import {
@@ -69,6 +70,7 @@ export default app({
     landingSpec,
     searchSpec,
     katalogSpec,
+    ocjeneSpec,
     route("SearchRoute", "/search", page(SearchPage)),
     // Mora biti zadnja: hvata sve adrese koje nijedna ruta iznad nije pogodila
     route("NotFoundRoute", "*", page(NotFoundPage)),
