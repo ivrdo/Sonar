@@ -4,19 +4,18 @@ Ovo poglavlje opisuje što se u aplikaciji Sonar ispituje, kako se ispituje i gd
 
 ## 5.1 Pristup ispitivanju
 
-Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog koda i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
+Ispitivanje je podijeljeno na dvije razine: automatizirane testove (klijentski kod i poslužiteljska logika koja ne ovisi o Waspu) i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
 
 **Automatizirani testovi (Vitest).** Pokreću se naredbom `wasp test client run` u direktoriju `wasp/`. Testovi su smješteni uz izvorni kod (`*.test.ts` i `*.test.tsx`) i ispituju:
 
 - pravilo gumba „Apply” na stranici koncerta (`izracunajStanjeButton` u `src/operations/pomocno.ts`): stanja `APPLY`, `PRIJAVLJEN`, `POPUNJENO` i `ZATVORENO` te njihov redoslijed;
 - komponentu `ConcertCard`: prikaz naslova, datuma, vremena i mjesta te poveznicu na stranicu koncerta;
 - sekcije landinga (nadolazeći koncerti, popularni izvođači, mjesta), cijelu stranicu landinga te stranice koncerta i izvođača;
-- pravila administracije (`src/admin/pravila.ts`): koje uloge administrator smije dodijeliti, zabranu promjene i deaktivacije vlastitog računa te brisanje veze na izvođača i veze na mjesto pri promjeni uloge;
-- pravila moderacije (`src/moderacija/pravila.ts`): provjeru prijave sadržaja (razlog s popisa, zabrana prijave vlastitog sadržaja), tekst razloga, prijelaze stanja prijave, obavezan razlog odluke moderatora i opis zapisa u zapisniku.
+- pravila administracije (`src/admin/pravila.ts`): koje uloge administrator smije dodijeliti, zabranu promjene i deaktivacije vlastitog računa te brisanje veze na izvođača i veze na mjesto pri promjeni uloge.
 
 Stranice se crtaju u običan HTML tekst (`renderToStaticMarkup` iz Reacta), a Waspovi moduli (`useQuery`, `Link`) zamijenjeni su lažnima. Testovi stoga ne trebaju poslužitelj ni bazu: provjerava se kako se prikazuju podaci koje bi vratili queryji. Što točno vraćaju queryji, ovdje se ne ispituje.
 
-**Poslužiteljski kod nije pokriven automatiziranim testovima.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcije (`prijaviNaKoncert` te operacije administracije i moderacije u `src/admin/operations.ts` i `src/moderacija/operations.ts`) zato se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2). Pravila administracije i moderacije zbog toga su izdvojena u datoteke `pravila.ts` (`src/admin/`, `src/moderacija/`), bez uvoza iz `wasp/server`, pa ih automatizirani testovi mogu ispitati.
+**Poslužiteljski kod.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcije (`dohvatiKoncert`, `prijaviNaKoncert`, `dohvatiAlbum`, `pretraziMusicBrainz`) uvoze `wasp/server`, pa se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2). Poslužiteljska pravila koja ne trebaju Wasp izdvojena su u module bez tog uvoza i testiraju se Vitestom: pravilo gumba „Apply” u `src/operations/pomocno.ts` (CT-01 do CT-07) i pretraga MusicBrainza u `src/katalog/musicbrainz.ts` (CT-14 i CT-15, vanjski API zamijenjen je lažnim `fetch`).
 
 **Ručno ispitivanje.** Na javnoj adresi <https://sonar-client.onrender.com> prolazi se glavni tok: prijava, landing, pretraga, stranica izvođača, stranica koncerta i prijava na koncert, na mobitelu (širina 375 px) i na računalu. Istodobne prijave na zadnje slobodno mjesto (NF-07) ispituju se isključivo ručno, jer ovise o zaključavanju retka koncerta u pravoj bazi podataka.
 
@@ -60,6 +59,12 @@ Oznaka **CT-xx** označava automatizirani test (poveznica vodi na izvorni kod te
 ### Ručni slučajevi (javna adresa)
 
 Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za prijavu je potreban Googleov račun koji je među testnim korisnicima OAuth klijenta, za ST-03 račun sa statusom `SUSPENDIRAN`, za ST-11 i ST-12 koncert u stanju `OTVORENE_PRIJAVE` s 0, odnosno 1 slobodnim mjestom, za ST-19 i ST-20 administratorski račun (prvog administratora postavlja održavatelj u bazi, 6.3) i drugi Googleov račun, za ST-21 do ST-24 tuđa recenzija, tuđi profil s opisom te moderatorski ili administratorski račun.
+| CT-14 | `pretraziIzvodjace`: pretvaranje odgovora MusicBrainza (F-009) | Lažni `fetch` vraća jednog izvođača (Radiohead, država GB, vrsta Group, ocjena 100). | Jedan kandidat s MBID-om, nazivom, državom `GB`, opisom `Group` i ocjenom 100. | Nije pokrenuto | Nije pokrenuto | `wasp test client run`; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
+| CT-15 | `pretraziIzvodjace`: greška MusicBrainza (F-009) | Lažni `fetch` vraća status 500. | Baca se `MusicBrainzGreska`. | Nije pokrenuto | Nije pokrenuto | Isto; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
+
+### Ručni slučajevi (javna adresa)
+
+Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za prijavu je potreban Googleov račun koji je među testnim korisnicima OAuth klijenta, za ST-03 račun sa statusom `SUSPENDIRAN`, za ST-11 i ST-12 koncert u stanju `OTVORENE_PRIJAVE` s 0, odnosno 1 slobodnim mjestom, za ST-19 i ST-20 administratorski račun (prvog administratora postavlja održavatelj u bazi, 6.3) i drugi Googleov račun.
 
 | ID ispitnog slučaja | Scenarij ispitivanja | Ulazni podaci | Očekivani rezultat | Stvarni rezultat | Ishod | Koraci ispitivanja |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -91,6 +96,17 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 | ID ispitivanja ili izvođenja | Datum i revizija aplikacije | Okruženje | Opaženi rezultat i ishod | Dokaz |
 | --- | --- | --- | --- | --- |
 | CT-01 do CT-13, CT-16 do CT-30 | 19.12.2026., grana `moderacija-stranica` (prije spajanja) | Lokalno, Vitest (`npx vitest run`, isti testovi kao `wasp test client run`) | 28 od 28 testova prošlo (5 testnih datoteka) | – |
+| ST-15 | Stranica albuma iz pretrage (F-008) | Pojam „orbita” (ili naziv drugog albuma iz baze). | Klik na album u odjeljku „Releases” otvara `/albums/:id` s naslovom albuma, izvođačem (poveznica na njegovu stranicu) i popisom pjesama; gornja traka piše „Album”. | Nije pokrenuto | Nije pokrenuto | Pretražiti album; kliknuti na njega; provjeriti stranicu, gornju traku i poveznicu na izvođača. |
+| ST-16 | Stranica albuma iz diskografije (F-008) | Klik na album na stranici izvođača. | Otvara se stranica tog albuma s istom naslovnicom kao u diskografiji. | Nije pokrenuto | Nije pokrenuto | Otvoriti izvođača; kliknuti album u diskografiji; usporediti naslovnicu. |
+| ST-17 | Nepostojeći album (F-008) | Adresa `/albums/99999`. | Prikazuje se poruka „Album not found.” | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku. |
+| ST-18 | Neispravan id albuma (F-008) | Adresa `/albums/abc`. | Prikazuje se poruka „Album not found.” (server odbija zahtjev s kodom 400). | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku i odgovor servera u konzoli preglednika. |
+
+## 5.3 Provedena ispitivanja i rezultati
+
+**Najnovije izvođenje:** automatizirani testovi, 19.12.2026., grana `admin-stranica`, lokalno (Vitest), 19 od 19 testova prošlo. Ručni slučajevi ST-01 do ST-14 izvedeni su na javnoj adresi; ST-19 i ST-20 izvode se nakon spajanja u `master`.
+
+| ID ispitivanja ili izvođenja | Datum i revizija aplikacije | Okruženje | Opaženi rezultat i ishod | Dokaz |
+| --- | --- | --- | --- | --- |
 | CT-01 do CT-13, CT-16 do CT-21 | 19.12.2026., grana `admin-stranica` (prije spajanja) | Lokalno, Vitest (`npx vitest run`, isti testovi kao `wasp test client run`) | 19 od 19 testova prošlo (4 testne datoteke) | – |
 | CT-01 do CT-13 | 18.11.2026., revizija `e622b14` | Lokalno, `wasp test client run` | 13 od 13 testova prošlo (3 testne datoteke) | Ispis naredbe `wasp test client run`: [vitest-ispis.txt](ispitivanje-dokazi/vitest-ispis.txt) |
 | ST-01, ST-04, ST-05, ST-14 | 18.11.2026., verzija koja je bila na javnoj adresi | Javna adresa | Rezultati upisani u poglavlju 5.2 | – |
@@ -107,5 +123,6 @@ Slučaj koji ne uspije ili ga nije moguće izvesti (npr. jer funkcionalnost još
 
 | Problem ili ograničenje | Korisniku vidljiv učinak ili neprovjereno ponašanje | Dokaz ili poveznica na zadatak |
 | --- | --- | --- |
-| Poslužiteljski kod nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13). | Odjeljak 5.1. |
+| Poslužiteljski kod koji uvozi `wasp/server` nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13), kao i `dohvatiAlbum` (ST-15 do ST-18). Akcija `pretraziMusicBrainz` još nije ispitana, jer nema sučelja za njezin poziv (#64). | Odjeljak 5.1. |
 | Istodobne prijave na zadnje mjesto (NF-07) ispituju se samo ručno | Zaključavanje u bazi provjereno je samo ručnim slučajem ST-12. | ST-12. |
+| Pretraga MusicBrainza testira se samo s lažnim `fetch` | Stvarni odgovor API-ja, ograničenje od jednog zahtjeva u sekundi i ponašanje pri 503 nisu provjereni. | CT-14, CT-15; ručno ispitivanje dodaje se uz sučelje (#64). |
