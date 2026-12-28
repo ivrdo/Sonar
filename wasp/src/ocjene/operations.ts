@@ -18,13 +18,12 @@ import type { AuthUser } from "wasp/auth";
 import type { Prisma } from "@prisma/client";
 import {
   jeOcjena,
+  NAJVISE_RECENZIJA,
+  NAJVISE_STAVKI,
   provjeriRecenziju,
   sazmiOcjene,
   type SazetakOcjena,
 } from "./pravila";
-
-const NAJVISE_STAVKI = 500;
-const NAJVISE_RECENZIJA = 200;
 
 // ─── Provjere ───────────────────────────────────────────────────────────────
 

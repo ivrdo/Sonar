@@ -2,6 +2,10 @@
 
 export const NAJVECA_DULJINA_RECENZIJE = 3000;
 
+// Granice jednog upita, da jedan zahtjev ne može povući previše podataka
+export const NAJVISE_STAVKI = 500;
+export const NAJVISE_RECENZIJA = 200;
+
 // Ocjena je cijeli broj od 1 do 5 (isto pravilo čuva i CHECK chk_ocjena_1_5 u bazi)
 export function jeOcjena(vrijednost: unknown): vrijednost is number {
   return (
