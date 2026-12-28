@@ -249,6 +249,12 @@ export const postaviSvidja: PostaviSvidja<
   }
 };
 
+// Prijavljena recenzija ne smije se ni urediti ni obrisati dok moderator ne odluči:
+// inače bi autor mogao ukloniti sporni tekst prije nego što ga moderator vidi.
+const BEZ_OTVORENE_PRIJAVE = {
+  prijave: { none: { stanje: { in: ["PRIJAVLJENO", "U_OBRADI"] } } },
+} satisfies Prisma.RecenzijaWhereInput;
+
 export const objaviRecenziju: ObjaviRecenziju<
   { sifStavka: number; tekst: string },
   void
@@ -262,13 +268,24 @@ export const objaviRecenziju: ObjaviRecenziju<
 
   // Korisnik ima najviše jednu vidljivu recenziju stavke: ako postoji, mijenja joj se tekst.
   // Recenzija koju je moderator uklonio ne dira se i ostaje uklonjena.
-  const promijeniPostojecu = () =>
-    context.entities.Recenzija.updateMany({
-      where: { sifKorisnik, sifStavka, stanje: "VIDLJIVA" },
+  const where = { sifKorisnik, sifStavka, stanje: "VIDLJIVA" as const };
+  // Vraća false ako vidljive recenzije nema
+  const promijeniPostojecu = async (): Promise<boolean> => {
+    const { count } = await context.entities.Recenzija.updateMany({
+      where: { ...where, ...BEZ_OTVORENE_PRIJAVE },
       data: { tekst, datum: new Date() },
     });
+    if (count > 0) return true;
+    if ((await context.entities.Recenzija.count({ where })) > 0) {
+      throw new HttpError(
+        409,
+        "Prijavljena recenzija ne može se urediti dok moderator ne odluči.",
+      );
+    }
+    return false;
+  };
 
-  if ((await promijeniPostojecu()).count > 0) return;
+  if (await promijeniPostojecu()) return;
   try {
     await context.entities.Recenzija.create({
       data: { sifKorisnik, sifStavka, tekst },
@@ -303,10 +320,7 @@ export const obrisiRecenziju: ObrisiRecenziju<
   const where = { sifKorisnik, sifStavka, stanje: "VIDLJIVA" as const };
 
   const { count } = await context.entities.Recenzija.deleteMany({
-    where: {
-      ...where,
-      prijave: { none: { stanje: { in: ["PRIJAVLJENO", "U_OBRADI"] } } },
-    },
+    where: { ...where, ...BEZ_OTVORENE_PRIJAVE },
   });
   if (count === 0 && (await context.entities.Recenzija.count({ where })) > 0) {
     throw new HttpError(
