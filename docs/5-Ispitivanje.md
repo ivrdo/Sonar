@@ -4,7 +4,7 @@ Ovo poglavlje opisuje što se u aplikaciji Sonar ispituje, kako se ispituje i gd
 
 ## 5.1 Pristup ispitivanju
 
-Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog koda i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
+Ispitivanje je podijeljeno na dvije razine: automatizirane testove (klijentski kod i poslužiteljska logika koja ne ovisi o Waspu) i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
 
 **Automatizirani testovi (Vitest).** Pokreću se naredbom `wasp test client run` u direktoriju `wasp/`. Testovi su smješteni uz izvorni kod (`*.test.ts` i `*.test.tsx`) i ispituju:
 
@@ -15,7 +15,7 @@ Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog k
 
 Stranice se crtaju u običan HTML tekst (`renderToStaticMarkup` iz Reacta), a Waspovi moduli (`useQuery`, `Link`) zamijenjeni su lažnima. Testovi stoga ne trebaju poslužitelj ni bazu: provjerava se kako se prikazuju podaci koje bi vratili queryji. Što točno vraćaju queryji, ovdje se ne ispituje.
 
-**Poslužiteljski kod nije pokriven automatiziranim testovima.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcije (`prijaviNaKoncert` i operacije administracije u `src/admin/operations.ts`) zato se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2). Pravila administracije zbog toga su izdvojena u `src/admin/pravila.ts`, bez uvoza iz `wasp/server`, pa ih automatizirani testovi mogu ispitati.
+**Poslužiteljski kod.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcije (`dohvatiKoncert`, `prijaviNaKoncert`, `dohvatiAlbum`, `pretraziMusicBrainz`) uvoze `wasp/server`, pa se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2). Poslužiteljska pravila koja ne trebaju Wasp izdvojena su u module bez tog uvoza i testiraju se Vitestom: pravilo gumba „Apply” u `src/operations/pomocno.ts` (CT-01 do CT-07) i pretraga MusicBrainza u `src/katalog/musicbrainz.ts` (CT-14 i CT-15, vanjski API zamijenjen je lažnim `fetch`).
 
 **Ručno ispitivanje.** Na javnoj adresi <https://sonar-client.onrender.com> prolazi se glavni tok: prijava, landing, pretraga, stranica izvođača, stranica koncerta i prijava na koncert, na mobitelu (širina 375 px) i na računalu. Istodobne prijave na zadnje slobodno mjesto (NF-07) ispituju se isključivo ručno, jer ovise o zaključavanju retka koncerta u pravoj bazi podataka.
 
@@ -46,6 +46,8 @@ Oznaka **CT-xx** označava automatizirani test (poveznica vodi na izvorni kod te
 | CT-19 | Administracija: uloga izvođača ne dodjeljuje se iz administracije (F-043) | Administrator (šifra 1) korisniku (šifra 2) dodjeljuje `IZVODJAC`. | Poruka „Ovo nije uloga koju administrator može dodijeliti za korisnika!” | Test prošao. | Prošlo | Isto; [pravila.test.ts](../wasp/src/admin/pravila.test.ts) |
 | CT-20 | Administracija: promjena uloge briše veze (F-043) | Nova uloga `SLUSATELJ`. | Spremaju se `uloga = SLUSATELJ`, `zastupaMbid = null` i `upravljaSifMjestoKoncerta = null`. | Test prošao. | Prošlo | Isto; [pravila.test.ts](../wasp/src/admin/pravila.test.ts) |
 | CT-21 | Administracija: deaktivacija vlastitog računa (F-045) | Administrator (šifra 1) deaktivira račun sa šifrom 1. | Poruka „Administrator ne smije samog sebe deaktivirati.” | Test prošao. | Prošlo | Isto; [pravila.test.ts](../wasp/src/admin/pravila.test.ts) |
+| CT-14 | `pretraziIzvodjace`: pretvaranje odgovora MusicBrainza (F-009) | Lažni `fetch` vraća jednog izvođača (Radiohead, država GB, vrsta Group, ocjena 100). | Jedan kandidat s MBID-om, nazivom, državom `GB`, opisom `Group` i ocjenom 100. | Nije pokrenuto | Nije pokrenuto | `wasp test client run`; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
+| CT-15 | `pretraziIzvodjace`: greška MusicBrainza (F-009) | Lažni `fetch` vraća status 500. | Baca se `MusicBrainzGreska`. | Nije pokrenuto | Nije pokrenuto | Isto; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
 
 ### Ručni slučajevi (javna adresa)
 
@@ -69,6 +71,10 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 | ST-14 | Responzivnost glavnog toka (NF-09) | Širina 375 px i širina računala. | Landing, pretraga, izvođač i koncert čitljivi su bez vodoravnog pomicanja; na mobitelu je vidljiva donja navigacija. | Kako je očekivano. | Prošlo | U alatima preglednika postaviti širinu 375 px; proći glavni tok; ponoviti na računalu. |
 | ST-19 | Promjena i oduzimanje uloge (F-043, NF-02) | Administratorski račun; korisnik s ulogom izvođača; račun bez uloge administratora. | Odabrana uloga sprema se u bazu, a tablica se osvježi bez ponovnog učitavanja stranice. Korisnik izvođač nakon odabira „Listener” ima ulogu slušatelja i prazan `zastupaMbid`. Račun bez uloge administratora na `/admin` vidi „Not allowed”, a `dohvatiKorisnike` vraća 403. | Još nije izvedeno na javnoj adresi (funkcionalnost je u PR-u za #74). Lokalno (19.12.2026.) provjerena je dodjela uloge moderatora: korisnik 89 u bazi ima ulogu `moderator`. | Nije izvedeno | Prijaviti se kao administrator; otvoriti `/admin`; korisniku dodijeliti „Moderator”; korisniku izvođaču odabrati „Listener”; u bazi provjeriti `uloga` i `zastupaMbid`; prijaviti se računom bez uloge administratora i otvoriti `/admin`. |
 | ST-20 | Deaktivacija računa (F-045) | Administratorski račun; drugi Googleov račun prijavljen u privatnom prozoru. | Račun ima status `DEAKTIVIRAN`, sesija mu je obrisana pa ga osvježavanje stranice odjavljuje, a nova prijava odbija se porukom „Vaš račun je deaktiviran. Prijava s ovim računom nije moguća.” | Još nije izvedeno na javnoj adresi. Lokalno (19.12.2026.) deaktiviran je korisnik 92, koji u bazi ima status `deaktiviran`. Odjava prijavljenog korisnika nije provjerena. | Nije izvedeno | Prijaviti drugi račun u privatnom prozoru; kao administrator na `/admin` odabrati „Deactivate” i potvrditi; osvježiti privatni prozor; pokušati ponovnu prijavu. |
+| ST-15 | Stranica albuma iz pretrage (F-008) | Pojam „orbita” (ili naziv drugog albuma iz baze). | Klik na album u odjeljku „Releases” otvara `/albums/:id` s naslovom albuma, izvođačem (poveznica na njegovu stranicu) i popisom pjesama; gornja traka piše „Album”. | Nije pokrenuto | Nije pokrenuto | Pretražiti album; kliknuti na njega; provjeriti stranicu, gornju traku i poveznicu na izvođača. |
+| ST-16 | Stranica albuma iz diskografije (F-008) | Klik na album na stranici izvođača. | Otvara se stranica tog albuma s istom naslovnicom kao u diskografiji. | Nije pokrenuto | Nije pokrenuto | Otvoriti izvođača; kliknuti album u diskografiji; usporediti naslovnicu. |
+| ST-17 | Nepostojeći album (F-008) | Adresa `/albums/99999`. | Prikazuje se poruka „Album not found.” | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku. |
+| ST-18 | Neispravan id albuma (F-008) | Adresa `/albums/abc`. | Prikazuje se poruka „Album not found.” (server odbija zahtjev s kodom 400). | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku i odgovor servera u konzoli preglednika. |
 
 ## 5.3 Provedena ispitivanja i rezultati
 
@@ -92,5 +98,6 @@ Slučaj koji ne uspije ili ga nije moguće izvesti (npr. jer funkcionalnost još
 
 | Problem ili ograničenje | Korisniku vidljiv učinak ili neprovjereno ponašanje | Dokaz ili poveznica na zadatak |
 | --- | --- | --- |
-| Poslužiteljski kod nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13). | Odjeljak 5.1. |
+| Poslužiteljski kod koji uvozi `wasp/server` nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13), kao i `dohvatiAlbum` (ST-15 do ST-18). Akcija `pretraziMusicBrainz` još nije ispitana, jer nema sučelja za njezin poziv (#64). | Odjeljak 5.1. |
 | Istodobne prijave na zadnje mjesto (NF-07) ispituju se samo ručno | Zaključavanje u bazi provjereno je samo ručnim slučajem ST-12. | ST-12. |
+| Pretraga MusicBrainza testira se samo s lažnim `fetch` | Stvarni odgovor API-ja, ograničenje od jednog zahtjeva u sekundi i ponašanje pri 503 nisu provjereni. | CT-14, CT-15; ručno ispitivanje dodaje se uz sučelje (#64). |
