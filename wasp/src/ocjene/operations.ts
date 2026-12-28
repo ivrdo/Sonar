@@ -292,7 +292,10 @@ export const objaviRecenziju: ObjaviRecenziju<
   } catch (e) {
     // istodobni zahtjev ju je upravo stvorio (indeks uq_vidljiva_recenzija)
     if ((e as { code?: string }).code !== "P2002") throw e;
-    await promijeniPostojecu();
+    // ako je u međuvremenu nestala, ništa nije spremljeno pa korisnik mora pokušati ponovno
+    if (!(await promijeniPostojecu())) {
+      throw new HttpError(503, "Recenzija nije spremljena. Pokušajte ponovno.");
+    }
   }
 };
 
