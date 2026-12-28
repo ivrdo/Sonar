@@ -34,6 +34,7 @@ import { Discography } from "../components/Discography";
 import PopularSongs from "../components/PopularSongs";
 import { UpcomingConcerts } from "../components/UpcomingConcerts";
 import { AboutArtist } from "../components/AboutArtist";
+import { OcjeneIRecenzije } from "../ocjene/OcjeneIRecenzije";
 import {
   NASLOVNICE,
   naslovnicaAlbuma,
@@ -83,7 +84,6 @@ export function ArtistPage() {
   }));
 
   // Pjesme: prvo one s albuma, pa singlovi; prikazuje se prvih 5
-  // (PRIVREMENO: query ne vraća ocjene pjesama, pa se ocjena ne prikazuje)
   const pjesmeSAlbuma = baza.albumi.flatMap((a, index) =>
     a.pjesme.map((p) => ({
       p,
@@ -102,13 +102,12 @@ export function ArtistPage() {
     .slice(0, 5)
     .map(({ p, album, type, cover }) => ({
       id: p.sifPjesma,
+      sifStavka: p.sifStavka,
       title: p.nazPjesma,
       album,
       type,
       cover,
-      rating: null,
       duration: trajanjeTekst(p.trajanje),
-      liked: false,
     }));
 
   const izvodjac = {
@@ -116,11 +115,8 @@ export function ArtistPage() {
     image: "/dizajn/izvodjaci/orbita.svg", // PRIVREMENO
     tags: ["Indie", "Rock"], // PRIVREMENO: query ne vraća oznake (žanrove)
     city: "Zagreb", // PRIVREMENO: izvođač u bazi nema grad
-    rating: 4.6, // PRIVREMENO: query ne vraća prosjek ocjena
-    ratingsCount: 128, // PRIVREMENO
     followers: 2341, // PRIVREMENO: query ne vraća broj pratitelja
     following: false, // PRIVREMENO: query ne vraća prati li korisnik izvođača
-    liked: false, // PRIVREMENO
     releases: [...albumi, ...singlovi],
     songs: pjesme,
     // PRIVREMENO: query ne vraća koncerte izvođača (oblik kao props ConcertCard)
@@ -161,23 +157,22 @@ export function ArtistPage() {
   return (
     <div className="desktop:p-6 p-4">
       <ArtistProfileCard
+        sifStavka={baza.sifStavka}
         image={izvodjac.image}
         name={izvodjac.name}
         tags={izvodjac.tags}
         city={izvodjac.city}
-        rating={izvodjac.rating}
-        ratingsCount={izvodjac.ratingsCount}
         followers={izvodjac.followers}
         following={izvodjac.following}
-        liked={izvodjac.liked}
       />
 
       <div className="desktop:grid desktop:grid-cols-[1fr_20rem] desktop:items-start mt-6 flex flex-col gap-6">
         {/* Lijevi stupac */}
         <div className="min-w-0 space-y-6">
-          {/* Next near you, Ratings & reviews */}
+          {/* Next near you */}
           <Discography releases={izvodjac.releases} />
           <PopularSongs songs={izvodjac.songs} />
+          <OcjeneIRecenzije key={baza.sifStavka} sifStavka={baza.sifStavka} />
         </div>
 
         {/* Desni stupac */}

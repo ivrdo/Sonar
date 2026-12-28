@@ -2,13 +2,14 @@
 /*
     Stranica albuma. Adresa /albums/:id sadrži sifAlbum, a podatke dohvaća query
     dohvatiAlbum. Raspored kao na stranici izvođača: kartica albuma, ispod nje popis
-    pjesama (isti PopularSongs, samo s naslovom "Tracklist").
+    pjesama (isti PopularSongs, samo s naslovom "Tracklist"), pa ocjene i recenzije.
     Ljuska (SubpageHeader, Sidebar, BottomTabs) je u App.tsx.
     Pjesme su poredane po sifPjesma, jer shema nema redni broj pjesme na albumu.
 */
 import { useParams } from "react-router";
 import { useQuery, dohvatiAlbum } from "wasp/client/operations";
 import { AlbumProfileCard } from "../components/AlbumProfileCard";
+import { OcjeneIRecenzije } from "../ocjene/OcjeneIRecenzije";
 import PopularSongs from "../components/PopularSongs";
 import { naslovnicaAlbuma, trajanjeTekst } from "../katalog/pomocno";
 
@@ -42,18 +43,18 @@ export function AlbumPage() {
   );
   const songs = album.pjesme.map((p) => ({
     id: p.sifPjesma,
+    sifStavka: p.sifStavka,
     title: p.nazPjesma,
     album: album.nazAlbum,
     type: "Album",
     cover,
-    rating: null, // PRIVREMENO: query ne vraća ocjene pjesama
     duration: trajanjeTekst(p.trajanje),
-    liked: false,
   }));
 
   return (
     <div className="desktop:p-6 p-4">
       <AlbumProfileCard
+        sifStavka={album.sifStavka}
         cover={cover}
         title={album.nazAlbum}
         artist={album.izvodjac.nazIzvodjaca}
@@ -73,6 +74,10 @@ export function AlbumPage() {
             No songs in the catalog for this album yet.
           </p>
         )}
+      </div>
+
+      <div className="mt-6">
+        <OcjeneIRecenzije key={album.sifStavka} sifStavka={album.sifStavka} />
       </div>
     </div>
   );

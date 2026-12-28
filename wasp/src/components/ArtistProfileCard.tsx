@@ -4,23 +4,22 @@
     Kartica izvođača na vrhu stranice izvođača: okrugla slika, žanrovi i grad, ime,
     ocjena s brojem ocjena i pratitelja te gumbi Follow i Like.
 
-    Klik na gumbe prebacuje njihovo stanje:
-        - Follow postaje "✓ Following" (obrubljeni gumb), a ponovni klik ga vraća
-        - Like postaje "Liked" s punim srcem, a ponovni klik ga vraća
+    Ocjenu i Like dohvaća query dohvatiOcjene, a Like se sprema u bazu (GumbSvidja).
+
+    Follow:
+        - postaje "✓ Following" (obrubljeni gumb), a ponovni klik ga vraća
         - broj pratitelja se pomakne za 1 kad korisnik počne ili prestane pratiti
     Promjena se zasad pamti samo lokalno u komponenti, pa nestaje pri osvježavanju
-    stranice. Kad budu postojale akcije za praćenje i označavanje, pozivaju se u onClick.
+    stranice. Kad bude postojala akcija za praćenje, poziva se u onClick.
 
     Props (podaci koje komponenta prima od roditelja):
+        - sifStavka: stavka izvođača, za ocjenu i Like
         - image: putanja do slike (npr. "/dizajn/izvodjaci/orbita.svg")
         - name: ime izvođača (npr. "Orbita")
         - tags: popis žanrova i raspoloženja (npr. ["indie rock", "melancholic"])
         - city: grad (npr. "Zagreb"), ispisuje se iza oznaka
-        - rating: prosječna ocjena (npr. 4.6)
-        - ratingsCount: broj ocjena (npr. 128)
         - followers: broj pratitelja u trenutku učitavanja (npr. 2341),
         - following: POČETNO stanje, true ako korisnica već prati izvođača
-        - liked: POČETNO stanje, true ako je izvođač već označen sa "svidja mi se"
 
     Koriste se Tailwind klase (boje su tokeni iz App.css):
         - rounded-xl border border-rubovi-1 bg-bijela p-4: bijela kartica sa zaobljenim rubom
@@ -36,44 +35,39 @@
         - h-10 rounded-lg px-4 text-[15px] font-semibold: gumbi, desktop:h-7 desktop:px-3
           desktop:text-[11px] manji na desktopu
         - bg-akcent text-bijela hover:bg-akcent-jaki: tirkizni gumb Follow
-        - border border-akcent text-akcent hover:bg-akcent-blijedi: obrubljeni gumb
-          (Like i Following)
-        - bg-current [mask:url(...)...]: srce je ikona prikazana kao maska, pa preuzima
-          tirkiznu boju teksta gumba (ikona učitana kao <img> bila bi crna).
-          Prazno srce je heart.svg, a puno heartf.svg
+        - border border-akcent text-akcent hover:bg-akcent-blijedi: obrubljeni gumb Following
         - focus-visible:ring-2 focus-visible:ring-akcent: okvir pri navigaciji tipkovnicom
 
 
 */
 
 import { useState } from "react";
+import { dohvatiOcjene, useQuery } from "wasp/client/operations";
+import { GumbSvidja } from "../ocjene/GumbSvidja";
+import { ProsjekTekst } from "../ocjene/ProsjekTekst";
 
 type ArtistProfileCardProps = {
+  sifStavka: number;
   image: string;
   name: string;
   tags: string[];
   city: string;
-  rating: number;
-  ratingsCount: number;
   followers: number;
   following: boolean;
-  liked: boolean;
 };
 
 export function ArtistProfileCard({
+  sifStavka,
   image,
   name,
   tags,
   city,
-  rating,
-  ratingsCount,
   followers,
   following,
-  liked,
 }: ArtistProfileCardProps) {
-  // Stanja gumba. Početna vrijednost dolazi iz propsa, a klik je prebacuje
+  // Stanje gumba Follow. Početna vrijednost dolazi iz propsa, a klik je prebacuje
   const [isFollowing, setIsFollowing] = useState(following);
-  const [isLiked, setIsLiked] = useState(liked);
+  const { data: ocjene } = useQuery(dohvatiOcjene, { sifStavka });
 
   // Broj pratitelja se pomakne za 1 kad korisnica počne ili prestane pratiti
   const shownFollowers =
@@ -102,7 +96,8 @@ export function ArtistProfileCard({
 
           {/* Ocjena, broj ocjena i pratitelja */}
           <p className="text-tekst-druga desktop:text-[11px] text-[15px]">
-            {rating.toFixed(1)} ★ · {ratingsCount} ratings ·{" "}
+            <ProsjekTekst ocjene={ocjene} />
+            {ocjene && " · "}
             <span className="text-tekst-prva font-bold">
               {shownFollowers.toLocaleString("en-US")}
             </span>{" "}
@@ -126,24 +121,7 @@ export function ArtistProfileCard({
           {isFollowing ? "✓ Following" : "Follow"}
         </button>
 
-        {/* Like / Liked */}
-        <button
-          type="button"
-          aria-pressed={isLiked}
-          onClick={() => setIsLiked(!isLiked)}
-          className="border-akcent bg-bijela text-akcent hover:bg-akcent-blijedi focus-visible:ring-akcent desktop:h-7 desktop:px-3 desktop:text-[11px] flex h-10 items-center gap-2 rounded-lg border px-4 text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
-        >
-          {/* Srce kao maska da preuzme boju teksta. Puno kad je označeno, inače prazno */}
-          <span
-            aria-hidden="true"
-            className={`desktop:h-3 desktop:w-3 h-4 w-4 bg-current ${
-              isLiked
-                ? "[mask:url(/dizajn/ikone/heartf.svg)_center/contain_no-repeat]"
-                : "[mask:url(/dizajn/ikone/heart.svg)_center/contain_no-repeat]"
-            }`}
-          />
-          {isLiked ? "Liked" : "Like"}
-        </button>
+        <GumbSvidja sifStavka={sifStavka} svidja={ocjene?.svidja ?? false} />
       </div>
     </section>
   );

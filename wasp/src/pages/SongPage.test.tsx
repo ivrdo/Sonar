@@ -9,7 +9,29 @@ const odgovor = vi.hoisted(() => ({
 
 vi.mock("wasp/client/operations", () => ({
   dohvatiPjesmu: "dohvatiPjesmu",
-  useQuery: () => odgovor.trenutni,
+  dohvatiOcjene: "dohvatiOcjene",
+  dohvatiRecenzije: "dohvatiRecenzije",
+  useQuery: (query: string, args: { sifStavka?: number }) => {
+    if (query === "dohvatiPjesmu") return odgovor.trenutni;
+    // Ocjene postoje samo za stavku pjesme (100), da test otkrije krivu šifru
+    if (args.sifStavka !== 100) return { data: undefined };
+    return {
+      data:
+        query === "dohvatiOcjene"
+          ? {
+              prosjek: 4.5,
+              broj: 2,
+              raspodjela: [0, 0, 0, 1, 1],
+              mojaOcjena: null,
+              svidja: true,
+            }
+          : { ukupno: 0, mojTekst: null, recenzije: [] },
+    };
+  },
+}));
+
+vi.mock("wasp/client/auth", () => ({
+  useAuth: () => ({ data: null, isLoading: false }),
 }));
 
 // Waspov Link zamijenimo običnim <a>
@@ -34,6 +56,7 @@ function prikazi(): string {
 
 const pjesmaSAlbumom = {
   sifPjesma: 10,
+  sifStavka: 100,
   nazPjesma: "Bez mjeseca",
   trajanje: 215,
   sifAlbum: 1,
@@ -52,6 +75,16 @@ describe("SongPage", () => {
     expect(html).toContain("3:35");
     expect(html).toContain('href="/artists/m1"');
     expect(html).toContain('href="/albums/1"');
+  });
+
+  it("prikazuje prosjek, Like te ocjene i recenzije pjesme", () => {
+    odgovor.trenutni = { data: pjesmaSAlbumom, isLoading: false };
+    const html = prikazi();
+
+    expect(html).toContain("4.5 ★ · 2 ratings");
+    expect(html).toContain("Liked");
+    expect(html).toContain("Ratings &amp; reviews");
+    expect(html).toContain("No reviews yet.");
   });
 
   it("za pjesmu bez albuma prikazuje Single i nema poveznice na album", () => {

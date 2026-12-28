@@ -10,6 +10,14 @@ vi.mock("wasp/client/operations", () => ({
   dohvatiKoncert: "dohvatiKoncert",
   dohvatiIzvodjaca: "dohvatiIzvodjaca",
   prijaviNaKoncert: vi.fn(),
+  dohvatiOcjene: "dohvatiOcjene",
+  dohvatiRecenzije: "dohvatiRecenzije",
+  dohvatiSazetkeStavki: "dohvatiSazetkeStavki",
+  spremiOcjenu: vi.fn(),
+  postaviSvidja: vi.fn(),
+  objaviRecenziju: vi.fn(),
+  obrisiOcjenu: vi.fn(),
+  obrisiRecenziju: vi.fn(),
   useQuery: (query: string) => {
     if (query === "dohvatiKoncert") {
       return {
@@ -32,9 +40,34 @@ vi.mock("wasp/client/operations", () => ({
         isLoading: false,
       };
     }
+    if (query === "dohvatiOcjene") {
+      return {
+        data: {
+          prosjek: 4.2,
+          broj: 5,
+          raspodjela: [0, 0, 1, 2, 2],
+          mojaOcjena: null,
+          svidja: false,
+        },
+        isLoading: false,
+      };
+    }
+    if (query === "dohvatiRecenzije") {
+      return {
+        data: { ukupno: 0, recenzije: [], mojTekst: null },
+        isLoading: false,
+      };
+    }
+    if (query === "dohvatiSazetkeStavki") {
+      return {
+        data: [{ sifStavka: 110, prosjek: 3.7, svidja: false }],
+        isLoading: false,
+      };
+    }
     if (query === "dohvatiIzvodjaca") {
       return {
         data: {
+          sifStavka: 100,
           nazIzvodjaca: "Orbita",
           biografija: "Indie sastav iz Zagreba.",
           albumi: [
@@ -43,7 +76,12 @@ vi.mock("wasp/client/operations", () => ({
               nazAlbum: "Valovi",
               godinaIzdanja: 2022,
               pjesme: [
-                { sifPjesma: 10, nazPjesma: "Bez mjeseca", trajanje: 215 },
+                {
+                  sifPjesma: 10,
+                  sifStavka: 110,
+                  nazPjesma: "Bez mjeseca",
+                  trajanje: 215,
+                },
               ],
             },
           ],
@@ -135,6 +173,8 @@ describe("ArtistPage", () => {
     expect(html).toContain("Orbita");
     expect(html).toContain("Valovi");
     expect(html).toContain("Bez mjeseca");
+    expect(html).toContain("4.2 ★ · 5 ratings"); // ocjena izvođača
+    expect(html).toContain("★ 3.7"); // ocjena pjesme
   });
 });
 
