@@ -13,9 +13,6 @@ type StanjeZahtjevaProps = {
   saljeSe?: boolean;
 };
 
-const GUMB =
-  "h-9 rounded-lg bg-akcent px-4 text-sm font-semibold text-bijela hover:bg-akcent-jaki focus-visible:ring-2 focus-visible:ring-akcent disabled:cursor-not-allowed disabled:bg-rubovi-2 disabled:text-tekst-druga";
-
 export function StanjeZahtjeva({
   stanje,
   mbid,
@@ -53,7 +50,7 @@ export function StanjeZahtjeva({
           type="button"
           onClick={onPonovi}
           disabled={saljeSe}
-          className={GUMB}
+          className="gumb-akcent"
         >
           {saljeSe ? "Sending…" : "Try again"}
         </button>

@@ -17,11 +17,16 @@ import { StanjeZahtjeva } from "./StanjeZahtjeva";
 type Kandidat = Awaited<ReturnType<typeof pretraziMusicBrainz>>[number];
 type Stanje = "U_OBRADI" | "DOHVACEN" | "NEUSPJELO";
 
-const GUMB =
-  "h-9 rounded-lg bg-akcent px-4 text-sm font-semibold text-bijela hover:bg-akcent-jaki focus-visible:ring-2 focus-visible:ring-akcent disabled:cursor-not-allowed disabled:bg-rubovi-2 disabled:text-tekst-druga";
-
+// Poruke servera su na hrvatskom, a sučelje je na engleskom pa prikazujemo vlastite poruke prema statusu. Bez statusa (isteklo vrijeme, nema veze) vrijedi opća poruka.
 function poruka(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong. Try again.";
+  const status = (e as { statusCode?: number } | null)?.statusCode;
+  if (status === 401) return "Log in to request an artist.";
+  if (status === 403) return "Your account can't send artist requests.";
+  if (status === 400) return "That request wasn’t valid. Try searching again.";
+  if (status === 502 || status === 503) {
+    return "MusicBrainz is busy or unavailable. Try again in a moment.";
+  }
+  return "The server is taking too long to respond. Please try again.";
 }
 
 export function ZatraziIzvodjaca({ pojam }: { pojam: string }) {
@@ -66,7 +71,7 @@ export function ZatraziIzvodjaca({ pojam }: { pojam: string }) {
               type="button"
               onClick={potrazi}
               disabled={trazi}
-              className={GUMB}
+              className="gumb-akcent"
             >
               {trazi ? "Searching…" : "Request an artist"}
             </button>
@@ -154,7 +159,7 @@ function KandidatRed({ kandidat }: { kandidat: Kandidat }) {
             type="button"
             onClick={zatrazi}
             disabled={salje}
-            className={GUMB}
+            className="gumb-akcent"
           >
             {salje ? "Adding…" : "Add"}
           </button>
