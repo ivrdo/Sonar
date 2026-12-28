@@ -18,7 +18,7 @@
 @import "tailwindcss";
 
 @theme {
-    /*
+  /*
         Ovdje definiramo boje koje ćemo koristiti kroz projekt.
 
         TailwindCSS razumije ove zapise u navedenom obliku.
@@ -28,38 +28,38 @@
         Tailwind odmah generira klase kao:
         bg-<ime>, text-<ime>, border-<ime>
     */
-    --color-tekst-prva: #14232E;
-    --color-tekst-druga: #475866;
-    --color-tekst-treća: #6B7A87;
+  --color-tekst-prva: #14232e;
+  --color-tekst-druga: #475866;
+  --color-tekst-treća: #6b7a87;
 
-    /* Akcent je naziv za boju koja upotpunjuje projekt da ne bude dosadan */
-    --color-akcent: #0B6E70;
-    --color-akcent-jaki: #074B4D;
-    --color-akcent-blijedi: #F0F8F8;
-    --color-akcent-mekani: #D6ECEC;
+  /* Akcent je naziv za boju koja upotpunjuje projekt da ne bude dosadan */
+  --color-akcent: #0b6e70;
+  --color-akcent-jaki: #074b4d;
+  --color-akcent-blijedi: #f0f8f8;
+  --color-akcent-mekani: #d6ecec;
 
-    /* Za pozadine */
-    --color-pozadinska: #F4F6F8;
-    --color-bijela: #FFFFFF;
+  /* Za pozadine */
+  --color-pozadinska: #f4f6f8;
+  --color-bijela: #ffffff;
 
-    /* Za bordere */
-    --color-rubovi-1: #D5DCE3;
-    --color-rubovi-2: #E4E9EE;
-    --color-input-polja: #8796A3;
+  /* Za bordere */
+  --color-rubovi-1: #d5dce3;
+  --color-rubovi-2: #e4e9ee;
+  --color-input-polja: #8796a3;
 
-    /* Za statuse (pilule) */
-    --color-status-zeleni: #14532D;
-    --color-status-zeleni-pozadina: #DDF1E4;
-    --color-status-smedjkasti: #7A3E00;
-    --color-status-smedjkasti-pozadina: #FCEBCB;
-    --color-status-crveni: #8E1B1B;
-    --color-status-crveni-pozadina: #FBE0E0;
-    --color-status-plavi: #17407A;
-    --color-status-plavi-pozadina: #DEEAFA;
-    --color-status-sivi: #33424F;
-    --color-status-sivi-pozadina: #E4E9EE;
+  /* Za statuse (pilule) */
+  --color-status-zeleni: #14532d;
+  --color-status-zeleni-pozadina: #ddf1e4;
+  --color-status-smedjkasti: #7a3e00;
+  --color-status-smedjkasti-pozadina: #fcebcb;
+  --color-status-crveni: #8e1b1b;
+  --color-status-crveni-pozadina: #fbe0e0;
+  --color-status-plavi: #17407a;
+  --color-status-plavi-pozadina: #deeafa;
+  --color-status-sivi: #33424f;
+  --color-status-sivi-pozadina: #e4e9ee;
 
-    /*
+  /*
         Ok, ovo je sad bitno za responzivnost.
 
         Znači, definicija:
@@ -83,24 +83,24 @@
 
         S primjerice desktop:flex-row
      */
-    --breakpoint-desktop: 64rem; /* Koristim zadanu lg vrijednost, najbliža je specifikaciji */
+  --breakpoint-desktop: 64rem; /* Koristim zadanu lg vrijednost, najbliža je specifikaciji */
 
-    /*
+  /*
         Slično --coloru, ovo definicija za font nam dozovljava da dobijemo
         svojstva kao -bold i -medium, -normal.
 
         TailwindCSS postavlja --font-sans kao zadani. Tako da ćemo definirati
         -sans za naše potrebe.
      */
-    --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
 
-    /*
+  /*
         Visina donjih tabova na mobitelu (60px). Koriste je BottomTabs i
         polje za pretragu koje stoji odmah iznad njih.
 
         --spacing-<ime> generira klase poput h-tabovi, pb-tabovi, bottom-tabovi.
      */
-    --spacing-tabovi: 3.75rem;
+  --spacing-tabovi: 3.75rem;
 }
 
 /*
@@ -118,13 +118,13 @@
     kao 1.5 puta velicine fonta, ovako odokativno
  */
 @layer base {
-    body {
-        @apply bg-pozadinska text-tekst-prva antialiased text-[15px]/[1.5];
-    }
+  body {
+    @apply bg-pozadinska text-tekst-prva text-[15px]/[1.5] antialiased;
+  }
 
-    /* pointer na svim aktivnim gumbovima */
-    button:not(:disabled),
-    [role="button"]:not(:disabled) {
-        cursor: pointer;
-    }
+  /* pointer na svim aktivnim gumbovima */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

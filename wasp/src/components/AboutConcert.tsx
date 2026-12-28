@@ -20,31 +20,31 @@
 */
 
 type AboutConcertProps = {
-    description: string;
+  description: string;
 };
 
 export function AboutConcert({ description }: AboutConcertProps) {
-    // Rastavljamo opis na odlomke: svaki novi red je novi odlomak
-    const paragraphs = description.split("\n").filter((p) => p.trim() !== "");
+  // Rastavljamo opis na odlomke: svaki novi red je novi odlomak
+  const paragraphs = description.split("\n").filter((p) => p.trim() !== "");
 
-    // Ako nema teksta, ne prikazujemo ni naslov ni praznu karticu
-    if (paragraphs.length === 0) {
-        return null;
-    }
+  // Ako nema teksta, ne prikazujemo ni naslov ni praznu karticu
+  if (paragraphs.length === 0) {
+    return null;
+  }
 
-    return (
-        <section>
-            <h2 className="mb-3 text-lg font-bold text-tekst-prva desktop:mb-2 desktop:text-xs">
-                About this concert
-            </h2>
+  return (
+    <section>
+      <h2 className="text-tekst-prva desktop:mb-2 desktop:text-xs mb-3 text-lg font-bold">
+        About this concert
+      </h2>
 
-            <div className="space-y-3 rounded-xl border border-rubovi-1 bg-bijela p-4 text-[15px] leading-relaxed text-tekst-prva desktop:p-3 desktop:text-[11px]">
-                {paragraphs.map((p, i) => (
-                    <p key={i}>{p}</p>
-                ))}
-            </div>
-        </section>
-    );
+      <div className="border-rubovi-1 bg-bijela text-tekst-prva desktop:p-3 desktop:text-[11px] space-y-3 rounded-xl border p-4 text-[15px] leading-relaxed">
+        {paragraphs.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export default AboutConcert;

@@ -31,24 +31,24 @@
 */
 
 type VenueFactsProps = {
-    venue: string;
-    address: string;
-    capacity: number;
+  venue: string;
+  address: string;
+  capacity: number;
 };
 
 export function VenueFacts({ venue, address, capacity }: VenueFactsProps) {
-    return (
-        <dl className="grid grid-cols-[7rem_1fr] gap-y-1.5 rounded-xl border border-rubovi-1 bg-bijela p-4 text-[15px] desktop:gap-y-2 desktop:p-3 desktop:text-[11px]">
-            <dt className="text-tekst-druga">Venue</dt>
-            <dd className="font-semibold text-akcent">{venue}</dd>
+  return (
+    <dl className="border-rubovi-1 bg-bijela desktop:gap-y-2 desktop:p-3 desktop:text-[11px] grid grid-cols-[7rem_1fr] gap-y-1.5 rounded-xl border p-4 text-[15px]">
+      <dt className="text-tekst-druga">Venue</dt>
+      <dd className="text-akcent font-semibold">{venue}</dd>
 
-            <dt className="text-tekst-druga">Address</dt>
-            <dd className="text-tekst-prva">{address}</dd>
+      <dt className="text-tekst-druga">Address</dt>
+      <dd className="text-tekst-prva">{address}</dd>
 
-            <dt className="text-tekst-druga">Capacity</dt>
-            <dd className="text-tekst-prva">{capacity}</dd>
-        </dl>
-    );
+      <dt className="text-tekst-druga">Capacity</dt>
+      <dd className="text-tekst-prva">{capacity}</dd>
+    </dl>
+  );
 }
 
 export default VenueFacts;

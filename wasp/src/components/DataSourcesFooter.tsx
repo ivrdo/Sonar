@@ -19,7 +19,11 @@
 const IZVORI = [
   { opis: "Catalog", naziv: "MusicBrainz", url: "https://musicbrainz.org" },
   { opis: "Tags and popularity", naziv: "Last.fm", url: "https://www.last.fm" },
-  { opis: "Covers", naziv: "Cover Art Archive", url: "https://coverartarchive.org" },
+  {
+    opis: "Covers",
+    naziv: "Cover Art Archive",
+    url: "https://coverartarchive.org",
+  },
 ];
 
 export function DataSourcesFooter() {

@@ -37,68 +37,76 @@
 */
 
 type ApplyBoxProps = {
-    stanje: "APPLY" | "PRIJAVLJEN" | "POPUNJENO" | "ZATVORENO";
-    price: string;
-    cancelUntil: string;
-    slobodnaMjesta: number;
-    onApply?: () => void;
-    saljeSe?: boolean;
-    greska?: string;
+  stanje: "APPLY" | "PRIJAVLJEN" | "POPUNJENO" | "ZATVORENO";
+  price: string;
+  cancelUntil: string;
+  slobodnaMjesta: number;
+  onApply?: () => void;
+  saljeSe?: boolean;
+  greska?: string;
 };
 
-export function ApplyBox({ stanje, price, cancelUntil, slobodnaMjesta, onApply, saljeSe, greska }: ApplyBoxProps) {
-    // Tekst na gumbu ovisi o stanju
-    let tekstGumba = "Apply · " + price;
-    if (saljeSe) {
-      tekstGumba = "Applying...";
-    } else if (stanje === "PRIJAVLJEN") {
-      tekstGumba = "Show ticket";
-    } else if (stanje === "POPUNJENO") {
-      tekstGumba = "Sold out";
-    } else if (stanje === "ZATVORENO") {
-      tekstGumba = "Applications closed";
-    }
+export function ApplyBox({
+  stanje,
+  price,
+  cancelUntil,
+  slobodnaMjesta,
+  onApply,
+  saljeSe,
+  greska,
+}: ApplyBoxProps) {
+  // Tekst na gumbu ovisi o stanju
+  let tekstGumba = "Apply · " + price;
+  if (saljeSe) {
+    tekstGumba = "Applying...";
+  } else if (stanje === "PRIJAVLJEN") {
+    tekstGumba = "Show ticket";
+  } else if (stanje === "POPUNJENO") {
+    tekstGumba = "Sold out";
+  } else if (stanje === "ZATVORENO") {
+    tekstGumba = "Applications closed";
+  }
 
-    // Gumb radi samo kad se korisnik može prijaviti
-    const onemogucen =
-      stanje === "POPUNJENO" || stanje === "ZATVORENO" || saljeSe;
+  // Gumb radi samo kad se korisnik može prijaviti
+  const onemogucen =
+    stanje === "POPUNJENO" || stanje === "ZATVORENO" || saljeSe;
 
-    return (
-      <section className="desktop:rounded-xl desktop:border desktop:border-rubovi-1 desktop:bg-bijela desktop:p-4">
-        {/* upozorenje iznad gumba */}
-        {stanje === "APPLY" && slobodnaMjesta < 10 && (
-          <p className="text-tekst-druga desktop:text-left desktop:text-[11px] mb-2 text-center text-sm">
-            Under 10 spots left
-          </p>
-        )}
-
-        <button
-          type="button"
-          disabled={onemogucen}
-          onClick={stanje === "APPLY" ? onApply : undefined}
-          className="bg-akcent text-bijela hover:bg-akcent-jaki focus-visible:ring-akcent disabled:bg-rubovi-2 disabled:text-tekst-druga disabled:hover:bg-rubovi-2 desktop:h-8 desktop:text-xs h-10 w-full rounded-lg text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed"
-        >
-          {tekstGumba}
-        </button>
-
-        {greska && (
-          <p
-            role="alert"
-            className="text-status-crveni desktop:text-left desktop:text-[11px] mt-2 text-center text-sm"
-          >
-            {greska}
-          </p>
-        )}
-
-        <p className="text-tekst-druga desktop:text-left desktop:text-[11px] mt-2 text-center text-sm">
-          You can cancel until {cancelUntil} on the day.
-          <span className="desktop:inline hidden">
-            {" "}
-            Your QR ticket appears in Tickets.
-          </span>
+  return (
+    <section className="desktop:rounded-xl desktop:border desktop:border-rubovi-1 desktop:bg-bijela desktop:p-4">
+      {/* upozorenje iznad gumba */}
+      {stanje === "APPLY" && slobodnaMjesta < 10 && (
+        <p className="text-tekst-druga desktop:text-left desktop:text-[11px] mb-2 text-center text-sm">
+          Under 10 spots left
         </p>
-      </section>
-    );
+      )}
+
+      <button
+        type="button"
+        disabled={onemogucen}
+        onClick={stanje === "APPLY" ? onApply : undefined}
+        className="bg-akcent text-bijela hover:bg-akcent-jaki focus-visible:ring-akcent disabled:bg-rubovi-2 disabled:text-tekst-druga disabled:hover:bg-rubovi-2 desktop:h-8 desktop:text-xs h-10 w-full rounded-lg text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed"
+      >
+        {tekstGumba}
+      </button>
+
+      {greska && (
+        <p
+          role="alert"
+          className="text-status-crveni desktop:text-left desktop:text-[11px] mt-2 text-center text-sm"
+        >
+          {greska}
+        </p>
+      )}
+
+      <p className="text-tekst-druga desktop:text-left desktop:text-[11px] mt-2 text-center text-sm">
+        You can cancel until {cancelUntil} on the day.
+        <span className="desktop:inline hidden">
+          {" "}
+          Your QR ticket appears in Tickets.
+        </span>
+      </p>
+    </section>
+  );
 }
 
 export default ApplyBox;

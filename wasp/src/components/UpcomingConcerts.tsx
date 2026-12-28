@@ -46,7 +46,9 @@ export function UpcomingConcerts({ concerts }: UpcomingConcertsProps) {
 
   return (
     <section>
-      <h2 className="mb-3 text-lg font-bold text-tekst-prva desktop:mb-2 desktop:text-xs">Upcoming concerts</h2>
+      <h2 className="text-tekst-prva desktop:mb-2 desktop:text-xs mb-3 text-lg font-bold">
+        Upcoming concerts
+      </h2>
 
       <div className="flex flex-col gap-3">
         {prikazano.map((c) => (

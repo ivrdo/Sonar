@@ -19,6 +19,10 @@ jobs:
           node-version: "24.22.3"
       - name: Wasp
         run: bash ../scripts/okruzenje.sh
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
       - name: Server
         run: |
           wasp build

@@ -125,7 +125,7 @@
 | F-006 | UC-002 Upravljanje profilom i računom | Podaci o mjestu na stranici koncerta (`VenueFacts`) i sekcija mjesta na landingu (`VenuesSection`, `dohvatiMjesta`); okidač `trg_mjesto_kapacitet` ne dopušta kapacitet manji od broja mjesta koncerta u tijeku. Stranica mjesta i unos upravitelja na čekanju: 2. ciklus. | ST-07 |
 | F-007 | UC-003 Pretraga kataloga | Jednokratni uvoz skriptom `scripts/importKatalog.ts` (MusicBrainz i Last.fm) u `src/seed/data/katalog.ts`, koji seed `seedSve` (`src/seed`) upisuje u bazu; aplikacija pri radu čita samo iz baze (`Izvodjac`, `Album`, `Pjesma`, `Oznaka`, `MjestoKoncerta`). | ST-04; seed na javnoj adresi (6.3) |
 | F-008 | UC-003 Pretraga kataloga | Pretraga: `SearchPage`, traka za pretragu u `Navbar` i query `pretrazi` (`src/search/queries.ts`) nad izvođačima, albumima, pjesmama i mjestima; stranica izvođača (`ArtistPage`). Stranice albuma, pjesme i mjesta na čekanju: 2. ciklus. | CT-12, ST-04, ST-06 |
-| F-009 | UC-014 Zahtjev za dodavanje izvođača | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
+| F-009 | UC-014 Zahtjev za dodavanje izvođača | Pretraga kandidata: akcija `pretraziMusicBrainz` (`src/katalog/zahtjevi.ts`) i modul `src/katalog/musicbrainz.ts` (razmak 1,1 s, vlastiti User-Agent). Spremanje odabranog izvođača i pozadinski dohvat albuma i pjesama na čekanju: 2. ciklus (ADR-001). | CT-14, CT-15; ručno ispitivanje na čekanju: nakon sučelja (#64) |
 | F-010 | UC-003 Pretraga kataloga | Podnožje s izvorima podataka (`DataSourcesFooter`). | ST-01 |
 | F-011 | UC-005 Praćenje, feed i preporuke | na čekanju: 2. ciklus (u modelu postoje `PracenjeIzvodjaca` i `PracenjeKorisnika`) | na čekanju: nakon implementacije |
 | F-012 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoje `Ocjena` s ograničenjem 1 do 5 i `Svidja`) | na čekanju: nakon implementacije |
@@ -133,10 +133,10 @@
 | F-014 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-015 | UC-004 Ocjenjivanje, recenziranje i liste | na čekanju: 2. ciklus (u modelu postoje `Lista` i `ListaStavka`) | na čekanju: nakon implementacije |
 | F-016 | UC-005 Praćenje, feed i preporuke | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-017 | UC-005 Praćenje, feed i preporuke | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-018 | UC-005 Praćenje, feed i preporuke | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-019 | UC-005 Praćenje, feed i preporuke | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
-| F-020 | UC-005 Praćenje, feed i preporuke | na čekanju: Python servis preporuka, 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-017 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-018 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-019 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
+| F-020 | UC-005 Praćenje, feed i preporuke | na čekanju: Wasp job za izračun preporuka (ADR-002), 2. ciklus (u modelu postoji `Preporuka`) | na čekanju: nakon implementacije |
 | F-021 | UC-006 Predlaganje koncerta | Okidač `trg_koncert_broj_mjesta` ne dopušta koncert s više mjesta od kapaciteta mjesta ni koncert na mjestu bez kapaciteta. Predlaganje koncerta u sučelju na čekanju: 2. ciklus. | na čekanju: nakon implementacije |
 | F-022 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-023 | UC-007 Obrada prijedloga koncerta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |

@@ -28,32 +28,40 @@
 */
 
 type ConcertInfoProps = {
-    date: string;
-    time: string;
-    doors: string;
-    title: string;
-    venue: string;
-    address: string;
-    distance?: string;
+  date: string;
+  time: string;
+  doors: string;
+  title: string;
+  venue: string;
+  address: string;
+  distance?: string;
 };
 
-export function ConcertInfo({ date, time, doors, title, venue, address, distance }: ConcertInfoProps) {
-    return (
-      <section>
-        <p className="text-tekst-druga desktop:text-[11px] text-sm">
-          {date} · {time} · doors {doors}
-        </p>
-        <h2 className="text-tekst-prva desktop:text-lg mt-1 text-2xl leading-tight font-bold tracking-tight">
-          {title}
-        </h2>
-        {/* Udaljenost se prikazuje samo ako postoji */}
-        <p className="text-tekst-druga desktop:text-xs mt-2 text-[15px]">
-          <span className="text-tekst-prva font-semibold">{venue}</span> ·{" "}
-          {address}
-          {distance ? <> · {distance} from you</> : null}
-        </p>
-      </section>
-    );
+export function ConcertInfo({
+  date,
+  time,
+  doors,
+  title,
+  venue,
+  address,
+  distance,
+}: ConcertInfoProps) {
+  return (
+    <section>
+      <p className="text-tekst-druga desktop:text-[11px] text-sm">
+        {date} · {time} · doors {doors}
+      </p>
+      <h2 className="text-tekst-prva desktop:text-lg mt-1 text-2xl leading-tight font-bold tracking-tight">
+        {title}
+      </h2>
+      {/* Udaljenost se prikazuje samo ako postoji */}
+      <p className="text-tekst-druga desktop:text-xs mt-2 text-[15px]">
+        <span className="text-tekst-prva font-semibold">{venue}</span> ·{" "}
+        {address}
+        {distance ? <> · {distance} from you</> : null}
+      </p>
+    </section>
+  );
 }
 
 export default ConcertInfo;

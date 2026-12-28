@@ -8,6 +8,8 @@ export function getConfig() {
 }
 
 export const userSignupFields = defineUserSignupFields({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   nazKorisnik: (data: any) => data.profile.name ?? data.profile.email,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   email: (data: any) => data.profile.email,
 });
