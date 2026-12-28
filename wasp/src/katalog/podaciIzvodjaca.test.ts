@@ -8,10 +8,10 @@ import {
 import { mbGet, MusicBrainzGreska } from "./musicbrainz";
 import {
   dohvatiNazivIzvodjaca,
-  KORISNICI_NAJVISE,
   skupiPodatkeIzvodjaca,
   ponoviPrivremeno,
 } from "./podaciIzvodjaca";
+import { KORISNICI_NAJVISE } from "./konfiguracija";
 
 vi.mock("./dohvat", async (izvornik) => ({
   ...(await izvornik<typeof import("./dohvat")>()),

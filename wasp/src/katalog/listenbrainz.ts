@@ -4,13 +4,15 @@
 // Bez uvoza iz wasp/server, da ga Vitest može učitati.
 
 import { jeMbid } from "./dohvat";
+import {
+  LB_TIMEOUT_MS,
+  POPULARNOST_DNO,
+  POPULARNOST_VRH,
+  RAZMAK_MS,
+  USER_AGENT,
+} from "./konfiguracija";
 
 const LB = "https://api.listenbrainz.org/1";
-const UA =
-  process.env.MB_USER_AGENT || "Sonar-FER-student/0.1 (sonarweb@net.hr)";
-const RAZMAK_MS = 1100; // ListenBrainz dopušta najviše jedan poziv u sekundi
-const POPULARNOST_DNO = 0.05;
-const POPULARNOST_VRH = 1;
 
 export class ListenBrainzGreska extends Error {}
 
@@ -44,14 +46,14 @@ async function lbZahtjev<T>(putanja: string, tijelo?: unknown): Promise<T> {
       fetch(`${LB}${putanja}`, {
         method: tijelo === undefined ? "GET" : "POST",
         headers: {
-          "User-Agent": UA,
+          "User-Agent": USER_AGENT,
           Accept: "application/json",
           ...(tijelo === undefined
             ? {}
             : { "Content-Type": "application/json" }),
         },
         body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
-        signal: AbortSignal.timeout(30_000), // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
+        signal: AbortSignal.timeout(LB_TIMEOUT_MS), // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
       }),
     );
   } catch {

@@ -2,12 +2,13 @@
 // Pravila su ista kao u scripts/importKatalog.ts: najviše 3 najnovija studijska albuma, a pjesme su s prvog medija službenog izdanja albuma. Pozivi idu kroz mbGet(), koji pazi na razmak od 1,1 s.
 
 import { mbGet } from "./musicbrainz";
-
-export const NAJVISE_ALBUMA = 3;
-const VELICINA_STRANICE = 100;
-const NAJVISE_STRANICA = 5;
-const GODINA_MIN = 1800;
-const GODINA_MAX = 2100;
+import {
+  GODINA_MAX,
+  GODINA_MIN,
+  NAJVISE_ALBUMA,
+  NAJVISE_STRANICA,
+  VELICINA_STRANICE,
+} from "./konfiguracija";
 
 const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

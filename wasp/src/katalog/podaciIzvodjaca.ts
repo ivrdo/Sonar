@@ -18,11 +18,12 @@ import {
   type OznakaIzvodjaca,
 } from "./listenbrainz";
 import { mbGet, MusicBrainzGreska } from "./musicbrainz";
-
-// Granice iz ListenBrainza za početnih 125 izvođača kataloga (22. 12. 2026.):
-// najmanje 1 korisnik, najviše Radiohead.
-export const KORISNICI_NAJMANJE = 1;
-export const KORISNICI_NAJVISE = 461_120;
+import {
+  CEKANJE_IZMEDU_POKUSAJA_MS,
+  KORISNICI_NAJMANJE,
+  KORISNICI_NAJVISE,
+  POKUSAJA_DOHVATA,
+} from "./konfiguracija";
 
 export type PodaciIzvodjaca = {
   albumi: (DohvaceniAlbum & { pjesme: DohvacenaPjesma[] })[];
@@ -67,8 +68,8 @@ export async function skupiPodatkeIzvodjaca(
 // Svaka druga greška odmah izlazi van.
 export async function ponoviPrivremeno<T>(
   poziv: () => Promise<T>,
-  pokusaja = 3,
-  cekanjeMs = 20_000,
+  pokusaja = POKUSAJA_DOHVATA,
+  cekanjeMs = CEKANJE_IZMEDU_POKUSAJA_MS,
 ): Promise<T> {
   for (let pokusaj = 1; ; pokusaj++) {
     try {
