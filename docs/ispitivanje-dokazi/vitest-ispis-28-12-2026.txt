@@ -1,0 +1,88 @@
+[33m
+🐝 --- Starting compilation and setup phase. Hold tight... ------------------------
+[0m
+[33m
+🐝 --- Compiling wasp project... --------------------------------------------------
+[0m
+
+[33m[[0m  [33mWasp[0m  [33m][0m Starting npm install
+[33m[[0m  [33mWasp[0m  [33m][0m Still installing npm dependencies!
+[33m[[0m  [33mWasp[0m  [33m][0m Installation going great - we'll get there soon!
+[33m[[0m  [33mWasp[0m  [33m][0m The installation is taking a while, but we'll get there!
+[33m[[0m  [33mWasp[0m  [33m][0m Yup, still not done installing.
+[33m[[0m  [33mWasp[0m  [33m][0m We're getting closer and closer, everything will be installed soon!
+[33m[[0m  [33mWasp[0m  [33m][0m Still waiting for the installation to finish? You should! We got too far to give up now!
+[33m[[0m  [33mWasp[0m  [33m][0m You've been waiting so patiently, just wait a little longer (for the installation to finish)...
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m removed 25 packages, and audited 623 packages in 1m
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m 215 packages are looking for funding
+[33m[[0m  [33mWasp[0m  [33m][0m   run `npm fund` for details
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m 19 vulnerabilities (10 moderate, 7 high, 2 critical)
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m To address issues that do not require attention, run:
+[33m[[0m  [33mWasp[0m  [33m][0m   npm audit fix
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m To address all issues (including breaking changes), run:
+[33m[[0m  [33mWasp[0m  [33m][0m   npm audit fix --force
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m Run `npm audit` for details.
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts 5 packages have install scripts not yet covered by allowScripts:
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts   @prisma/client@5.19.1 (postinstall: node scripts/postinstall.js)
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts   @prisma/engines@5.19.1 (postinstall: node scripts/postinstall.js)
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts   msw@2.15.0 (postinstall: node -e "import('./config/scripts/postinstall.js').catch(() => void 0)")
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts   prisma@5.19.1 (preinstall: node scripts/preinstall-entry.js)
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts
+[33m[[0m  [33mWasp[0m [1m[31m![0m[33m][0m npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.[33m
+✅ --- Successfully completed npm install. ----------------------------------------
+[0m
+[33m
+🐝 --- Generating Prisma client... ------------------------------------------------
+[0m
+[33m
+✅ --- Prisma client is up to date. -----------------------------------------------
+[0m
+[33m
+🐝 --- Building SDK... ------------------------------------------------------------
+[0m
+
+[33m[[0m  [33mWasp[0m  [33m][0m > wasp@1.0.0 build
+[33m[[0m  [33mWasp[0m  [33m][0m > tsc && node ./scripts/copy-assets.js
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m [copy-assets] 0 copied, 5 skipped[33m
+✅ --- SDK built successfully. ----------------------------------------------------
+[0m
+[33m
+🐝 --- Type-checking user code... -------------------------------------------------
+[0m
+[33m
+✅ --- User code type-checked successfully. ---------------------------------------
+[0m
+[33m
+✅ --- Your wasp project has successfully compiled. -------------------------------
+[0m
+[33m
+🐝 --- Watching for file changes and running tests ... ----------------------------
+[0m
+
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/wasp[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/pravila.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/admin/pravila.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/operations/pomocno.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/moderacija/pravila.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/components/ConcertCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/SongPage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/pages.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/ocjene.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 283[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/musicbrainz.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1109[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m baca MusicBrainzGreska kad MusicBrainz vrati grešku [33m 1104[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m      Tests [22m [1m[32m55 passed[39m[22m[90m (55)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m   Start at [22m 22:19:15
+[36m[[0m [36mClient[0m [36m][0m [2m   Duration [22m 1.80s[2m (transform 332ms, setup 876ms, import 600ms, tests 1.48s, environment 3.89s)[22m
+[36m[[0m [36mClient[0m [36m][0m 
