@@ -49,96 +49,104 @@
 import { useState } from "react";
 
 type ArtistProfileCardProps = {
-    image: string;
-    name: string;
-    tags: string[];
-    city: string;
-    rating: number;
-    ratingsCount: number;
-    followers: number;
-    following: boolean;
-    liked: boolean;
+  image: string;
+  name: string;
+  tags: string[];
+  city: string;
+  rating: number;
+  ratingsCount: number;
+  followers: number;
+  following: boolean;
+  liked: boolean;
 };
 
 export function ArtistProfileCard({
-                                      image,
-                                      name,
-                                      tags,
-                                      city,
-                                      rating,
-                                      ratingsCount,
-                                      followers,
-                                      following,
-                                      liked,
-                                  }: ArtistProfileCardProps) {
-    // Stanja gumba. Početna vrijednost dolazi iz propsa, a klik je prebacuje
-    const [isFollowing, setIsFollowing] = useState(following);
-    const [isLiked, setIsLiked] = useState(liked);
+  image,
+  name,
+  tags,
+  city,
+  rating,
+  ratingsCount,
+  followers,
+  following,
+  liked,
+}: ArtistProfileCardProps) {
+  // Stanja gumba. Početna vrijednost dolazi iz propsa, a klik je prebacuje
+  const [isFollowing, setIsFollowing] = useState(following);
+  const [isLiked, setIsLiked] = useState(liked);
 
-    // Broj pratitelja se pomakne za 1 kad korisnica počne ili prestane pratiti
-    const shownFollowers = followers + (isFollowing ? 1 : 0) - (following ? 1 : 0);
+  // Broj pratitelja se pomakne za 1 kad korisnica počne ili prestane pratiti
+  const shownFollowers =
+    followers + (isFollowing ? 1 : 0) - (following ? 1 : 0);
 
-    return (
-        <section className="rounded-xl border border-rubovi-1 bg-bijela p-4">
-            <div className="flex items-center gap-4">
-                {/* Slika izvođača */}
-                <img src={image} alt="" className="h-24 w-24 shrink-0 rounded-full object-cover" />
+  return (
+    <section className="border-rubovi-1 bg-bijela rounded-xl border p-4">
+      <div className="flex items-center gap-4">
+        {/* Slika izvođača */}
+        <img
+          src={image}
+          alt=""
+          className="h-24 w-24 shrink-0 rounded-full object-cover"
+        />
 
-                <div className="min-w-0">
-                    {/* Žanrovi i grad, odvojeni točkicom */}
-                    <p className="text-[15px] text-tekst-druga desktop:text-[11px]">
-                        {[...tags, city].filter(Boolean).join(" · ")}
-                    </p>
+        <div className="min-w-0">
+          {/* Žanrovi i grad, odvojeni točkicom */}
+          <p className="text-tekst-druga desktop:text-[11px] text-[15px]">
+            {[...tags, city].filter(Boolean).join(" · ")}
+          </p>
 
-                    {/* Ime */}
-                    <h2 className="text-[26px] leading-tight font-bold tracking-tight text-tekst-prva desktop:text-xl">
-                        {name}
-                    </h2>
+          {/* Ime */}
+          <h2 className="text-tekst-prva desktop:text-xl text-[26px] leading-tight font-bold tracking-tight">
+            {name}
+          </h2>
 
-                    {/* Ocjena, broj ocjena i pratitelja */}
-                    <p className="text-[15px] text-tekst-druga desktop:text-[11px]">
-                        {rating.toFixed(1)} ★ · {ratingsCount} ratings ·{" "}
-                        <span className="font-bold text-tekst-prva">{shownFollowers.toLocaleString("en-US")}</span> followers
-                    </p>
-                </div>
-            </div>
+          {/* Ocjena, broj ocjena i pratitelja */}
+          <p className="text-tekst-druga desktop:text-[11px] text-[15px]">
+            {rating.toFixed(1)} ★ · {ratingsCount} ratings ·{" "}
+            <span className="text-tekst-prva font-bold">
+              {shownFollowers.toLocaleString("en-US")}
+            </span>{" "}
+            followers
+          </p>
+        </div>
+      </div>
 
-            <div className="mt-3 flex gap-2">
-                {/* Follow / Following */}
-                <button
-                    type="button"
-                    aria-pressed={isFollowing}
-                    onClick={() => setIsFollowing(!isFollowing)}
-                    className={`h-10 rounded-lg px-4 text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:ring-akcent focus-visible:outline-none desktop:h-7 desktop:px-3 desktop:text-[11px] ${
-                        isFollowing
-                            ? "border border-akcent bg-bijela text-akcent hover:bg-akcent-blijedi"
-                            : "bg-akcent text-bijela hover:bg-akcent-jaki"
-                    }`}
-                >
-                    {isFollowing ? "✓ Following" : "Follow"}
-                </button>
+      <div className="mt-3 flex gap-2">
+        {/* Follow / Following */}
+        <button
+          type="button"
+          aria-pressed={isFollowing}
+          onClick={() => setIsFollowing(!isFollowing)}
+          className={`focus-visible:ring-akcent desktop:h-7 desktop:px-3 desktop:text-[11px] h-10 rounded-lg px-4 text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:outline-none ${
+            isFollowing
+              ? "border-akcent bg-bijela text-akcent hover:bg-akcent-blijedi border"
+              : "bg-akcent text-bijela hover:bg-akcent-jaki"
+          }`}
+        >
+          {isFollowing ? "✓ Following" : "Follow"}
+        </button>
 
-                {/* Like / Liked */}
-                <button
-                    type="button"
-                    aria-pressed={isLiked}
-                    onClick={() => setIsLiked(!isLiked)}
-                    className="flex h-10 items-center gap-2 rounded-lg border border-akcent bg-bijela px-4 text-[15px] font-semibold text-akcent transition hover:bg-akcent-blijedi focus-visible:ring-2 focus-visible:ring-akcent focus-visible:outline-none desktop:h-7 desktop:px-3 desktop:text-[11px]"
-                >
-                    {/* Srce kao maska da preuzme boju teksta. Puno kad je označeno, inače prazno */}
-                    <span
-                        aria-hidden="true"
-                        className={`h-4 w-4 bg-current desktop:h-3 desktop:w-3 ${
-                            isLiked
-                                ? "[mask:url(/dizajn/ikone/heartf.svg)_center/contain_no-repeat]"
-                                : "[mask:url(/dizajn/ikone/heart.svg)_center/contain_no-repeat]"
-                        }`}
-                    />
-                    {isLiked ? "Liked" : "Like"}
-                </button>
-            </div>
-        </section>
-    );
+        {/* Like / Liked */}
+        <button
+          type="button"
+          aria-pressed={isLiked}
+          onClick={() => setIsLiked(!isLiked)}
+          className="border-akcent bg-bijela text-akcent hover:bg-akcent-blijedi focus-visible:ring-akcent desktop:h-7 desktop:px-3 desktop:text-[11px] flex h-10 items-center gap-2 rounded-lg border px-4 text-[15px] font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {/* Srce kao maska da preuzme boju teksta. Puno kad je označeno, inače prazno */}
+          <span
+            aria-hidden="true"
+            className={`desktop:h-3 desktop:w-3 h-4 w-4 bg-current ${
+              isLiked
+                ? "[mask:url(/dizajn/ikone/heartf.svg)_center/contain_no-repeat]"
+                : "[mask:url(/dizajn/ikone/heart.svg)_center/contain_no-repeat]"
+            }`}
+          />
+          {isLiked ? "Liked" : "Like"}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 export default ArtistProfileCard;

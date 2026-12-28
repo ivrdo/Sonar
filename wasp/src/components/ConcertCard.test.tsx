@@ -4,11 +4,12 @@ import { ConcertCard } from "./ConcertCard";
 
 // Waspov Link zamijenimo običnim <a>
 vi.mock("wasp/client/router", () => ({
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Link: ({ to, params, children, ...rest }: any) => (
     <a href={to.replace(":id", String(params.id))} {...rest}>
-{children}
-</a>
-),
+      {children}
+    </a>
+  ),
 }));
 
 const podaci = {

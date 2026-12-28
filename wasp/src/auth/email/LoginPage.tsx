@@ -56,8 +56,8 @@ export function LoginPage() {
         </a>
 
         <p className="text-tekst-druga mt-3 text-xs leading-relaxed">
-          We only take your email address from Google. Your account is created on
-          the first sign-in.
+          We only take your email address from Google. Your account is created
+          on the first sign-in.
         </p>
       </section>
 

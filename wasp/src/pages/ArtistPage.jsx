@@ -34,34 +34,25 @@ import { Discography } from "../components/Discography";
 import PopularSongs from "../components/PopularSongs";
 import { UpcomingConcerts } from "../components/UpcomingConcerts";
 import { AboutArtist } from "../components/AboutArtist";
-
-// PRIVREMENO
-const NASLOVNICE = [
-  "/dizajn/naslovnice/valovi.svg",
-  "/dizajn/naslovnice/prvi-val.svg",
-  "/dizajn/naslovnice/plima.svg",
-  "/dizajn/naslovnice/kratki-spoj.svg",
-  "/dizajn/naslovnice/bez-mjeseca.svg",
-  "/dizajn/naslovnice/sidriste.svg",
-  "/dizajn/naslovnice/demo-2019.svg",
-  "/dizajn/naslovnice/uzivo-u-tvornici.svg",
-];
-
-// Trajanje u sekundama kao "4:12" (prazno ako trajanje nije poznato)
-function trajanjeTekst(sekunde) {
-  if (!sekunde) return "";
-  const minute = Math.floor(sekunde / 60);
-  const sek = String(sekunde % 60).padStart(2, "0");
-  return `${minute}:${sek}`;
-}
+import {
+  NASLOVNICE,
+  naslovnicaAlbuma,
+  trajanjeTekst,
+} from "../katalog/pomocno";
 
 export function ArtistPage() {
   const { id } = useParams();
   // Adresa /artists/:id sadrži mbid izvođača, a query ga prima kao "mbid"
-  const { data: baza, isLoading, error } = useQuery(dohvatiIzvodjaca, { mbid: id });
+  const {
+    data: baza,
+    isLoading,
+    error,
+  } = useQuery(dohvatiIzvodjaca, { mbid: id });
 
   if (isLoading) {
-    return <p className="text-tekst-druga desktop:p-6 p-4">Loading artist...</p>;
+    return (
+      <p className="text-tekst-druga desktop:p-6 p-4">Loading artist...</p>
+    );
   }
 
   if (error || !baza) {
@@ -75,12 +66,13 @@ export function ArtistPage() {
   }
 
   // Izdanja: albumi su tipa "Album", a pjesme bez albuma su "Single"
-  const albumi = baza.albumi.map((a, index) => ({
+  const albumi = baza.albumi.map((a) => ({
+    albumId: a.sifAlbum,
     id: `album-${a.sifAlbum}`,
     title: a.nazAlbum,
     type: "Album",
     year: a.godinaIzdanja,
-    cover: NASLOVNICE[index % NASLOVNICE.length],
+    cover: naslovnicaAlbuma(a.sifAlbum),
   }));
   const singlovi = baza.pjesme.map((p, index) => ({
     id: `single-${p.sifPjesma}`,
@@ -167,35 +159,35 @@ export function ArtistPage() {
   };
 
   return (
-      <div className="desktop:p-6 p-4">
-        <ArtistProfileCard
-          image={izvodjac.image}
-          name={izvodjac.name}
-          tags={izvodjac.tags}
-          city={izvodjac.city}
-          rating={izvodjac.rating}
-          ratingsCount={izvodjac.ratingsCount}
-          followers={izvodjac.followers}
-          following={izvodjac.following}
-          liked={izvodjac.liked}
-        />
+    <div className="desktop:p-6 p-4">
+      <ArtistProfileCard
+        image={izvodjac.image}
+        name={izvodjac.name}
+        tags={izvodjac.tags}
+        city={izvodjac.city}
+        rating={izvodjac.rating}
+        ratingsCount={izvodjac.ratingsCount}
+        followers={izvodjac.followers}
+        following={izvodjac.following}
+        liked={izvodjac.liked}
+      />
 
-        <div className="desktop:grid desktop:grid-cols-[1fr_20rem] desktop:items-start mt-6 flex flex-col gap-6">
-          {/* Lijevi stupac */}
-          <div className="min-w-0 space-y-6">
-            {/* Next near you, Ratings & reviews */}
-            <Discography releases={izvodjac.releases} />
-            <PopularSongs songs={izvodjac.songs} />
-          </div>
+      <div className="desktop:grid desktop:grid-cols-[1fr_20rem] desktop:items-start mt-6 flex flex-col gap-6">
+        {/* Lijevi stupac */}
+        <div className="min-w-0 space-y-6">
+          {/* Next near you, Ratings & reviews */}
+          <Discography releases={izvodjac.releases} />
+          <PopularSongs songs={izvodjac.songs} />
+        </div>
 
-          {/* Desni stupac */}
-          <div className="space-y-6">
-            <UpcomingConcerts concerts={izvodjac.concerts} />
-            <AboutArtist description={izvodjac.about} links={izvodjac.links} />
-            {/* Fans also like */}
-          </div>
+        {/* Desni stupac */}
+        <div className="space-y-6">
+          <UpcomingConcerts concerts={izvodjac.concerts} />
+          <AboutArtist description={izvodjac.about} links={izvodjac.links} />
+          {/* Fans also like */}
         </div>
       </div>
+    </div>
   );
 }
 

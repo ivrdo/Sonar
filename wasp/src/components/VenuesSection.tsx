@@ -79,7 +79,9 @@ function podnaslov(v: VenueSummary): string {
   return `${v.city} · nothing announced`;
 }
 
-export function VenuesSectionView({ venues = PROBNA_MJESTA }: VenuesSectionViewProps) {
+export function VenuesSectionView({
+  venues = PROBNA_MJESTA,
+}: VenuesSectionViewProps) {
   return (
     <Section title="Venues" action={OPEN_MAP}>
       {/*
@@ -92,7 +94,7 @@ export function VenuesSectionView({ venues = PROBNA_MJESTA }: VenuesSectionViewP
           - zato gap-y nema (gap-x je razmak između stupaca)
         Veći ekran = više ikona u retku; najmanja širina mijenja se u minmax(...).
       */}
-      <div className="desktop:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desktop:gap-x-4 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] grid-rows-1 auto-rows-0 gap-x-3 overflow-hidden">
+      <div className="desktop:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desktop:gap-x-4 grid auto-rows-0 grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] grid-rows-1 gap-x-3 overflow-hidden">
         {venues.map((v) => (
           <Tile
             key={v.id}

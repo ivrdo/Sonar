@@ -37,13 +37,18 @@ type FilterButtonProps = {
   onClick: () => void;
 };
 
-export function FilterButton({ label, count, active, onClick }: FilterButtonProps) {
+export function FilterButton({
+  label,
+  count,
+  active,
+  onClick,
+}: FilterButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium text-tekst-prva transition focus-visible:ring-2 focus-visible:ring-akcent focus-visible:outline-none desktop:px-2.5 desktop:py-0.5 desktop:text-[11px] ${
+      className={`text-tekst-prva focus-visible:ring-akcent desktop:px-2.5 desktop:py-0.5 desktop:text-[11px] flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none ${
         active
           ? "border-akcent bg-akcent-mekani"
           : "border-rubovi-1 bg-bijela hover:bg-akcent-blijedi"
@@ -52,7 +57,9 @@ export function FilterButton({ label, count, active, onClick }: FilterButtonProp
       {label}
       {/* Broj se prikazuje samo ako je zadan (count !== undefined, jer 0 je valjana vrijednost) */}
       {count !== undefined && (
-        <span className="text-xs font-normal text-tekst-druga desktop:text-[10px]">{count}</span>
+        <span className="text-tekst-druga desktop:text-[10px] text-xs font-normal">
+          {count}
+        </span>
       )}
     </button>
   );

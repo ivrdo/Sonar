@@ -1,12 +1,12 @@
 //AKCIJE: prijava na koncert
 
-import { HttpError,prisma } from "wasp/server";
+import { HttpError, prisma } from "wasp/server";
 import type { PrijaviNaKoncert } from "wasp/server/operations";
 import { zauzetoWhere } from "./pomocno";
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 
-type PrijaviNaKoncertArgs = { sifKoncert:number };
+type PrijaviNaKoncertArgs = { sifKoncert: number };
 
 //isti oblik kao u seedu (SONAR-koncert-korisnik-hex), ali nasumicni iz crypto jer kod je "tajna" ulaznice, a Math.random je predvidljiv
 function napraviQrKod(sifKoncert: number, sifKorisnik: number): string {
@@ -18,17 +18,17 @@ export const prijaviNaKoncert: PrijaviNaKoncert<PrijaviNaKoncertArgs> = async (
   context,
 ) => {
   //prijavu smije napraviti samo prijavljeni korisnik
-  if(!context.user) {
+  if (!context.user) {
     throw new HttpError(401, "Za prijavu na koncert morate biti prijavljeni.");
   }
   //suspendirani, deaktivirani i obrisani računi ne smiju se prijavljivati
-  if(context.user.status !== "AKTIVAN") {
+  if (context.user.status !== "AKTIVAN") {
     throw new HttpError(403, "Vaš račun nema pravo prijave na koncert.");
   }
 
   const sifKorisnik = context.user.id;
   const sifKoncert = Number(args?.sifKoncert);
-  if(!Number.isInteger(sifKoncert) || sifKoncert <= 0) {
+  if (!Number.isInteger(sifKoncert) || sifKoncert <= 0) {
     throw new HttpError(400, "Neispravan id koncerta.");
   }
 
@@ -76,16 +76,22 @@ export const prijaviNaKoncert: PrijaviNaKoncert<PrijaviNaKoncertArgs> = async (
       }
       //Upis prijave, stanje po defaultu PRIJAVLJEN
       const prijava = await tx.prijavaNaKoncert.create({
-        data: { sifKorisnik, sifKoncert, qrKod: napraviQrKod(sifKoncert, sifKorisnik) },
+        data: {
+          sifKorisnik,
+          sifKoncert,
+          qrKod: napraviQrKod(sifKoncert, sifKorisnik),
+        },
         select: { sifPrijavaNa: true, stanje: true, qrKod: true },
       });
 
-
-      return { ...prijava, slobodnaMjesta: koncert.brojMjesta - zauzeto - 1 };  //-1 jer smo upravo zauzeli jedno
+      return { ...prijava, slobodnaMjesta: koncert.brojMjesta - zauzeto - 1 }; //-1 jer smo upravo zauzeli jedno
     });
-  }catch(e) {
+  } catch (e) {
     //ako bi unique indeks u bazi odbio dupli unos
-    if(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
       throw new HttpError(409, "Već ste prijavljeni na ovaj koncert.");
     }
     throw e;

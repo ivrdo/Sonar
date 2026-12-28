@@ -3,7 +3,7 @@ import type { DohvatiKoncert } from "wasp/server/operations";
 import { izracunajStanjeButton, zauzetoWhere } from "./pomocno";
 
 //id iz URL (/concerts/:id), pa ga klijent moze poslati kao string
-type DohvatiKoncertArgs = {id: number | string};
+type DohvatiKoncertArgs = { id: number | string };
 
 export const dohvatiKoncert: DohvatiKoncert<DohvatiKoncertArgs> = async (
   args,
@@ -12,12 +12,12 @@ export const dohvatiKoncert: DohvatiKoncert<DohvatiKoncertArgs> = async (
   const sifKoncert = Number(args?.id);
 
   //id mora biti poz cijeli broj
-  if(!Number.isInteger(sifKoncert) || sifKoncert<=0) {
+  if (!Number.isInteger(sifKoncert) || sifKoncert <= 0) {
     throw new HttpError(400, "Neispravan id koncerta.");
   }
 
   const koncert = await context.entities.Koncert.findUnique({
-    where: {sifKoncert},
+    where: { sifKoncert },
     select: {
       sifKoncert: true,
       sifStavka: true,
@@ -33,17 +33,17 @@ export const dohvatiKoncert: DohvatiKoncert<DohvatiKoncertArgs> = async (
           adresaMjestoKoncerta: true,
           koordinate: true,
           kapacitet: true,
-          mjesto: { select: {sifMjesto: true, nazMjesto: true } },
+          mjesto: { select: { sifMjesto: true, nazMjesto: true } },
         },
       },
       izvodjaci: {
-        select: {mbid: true, nazIzvodjaca: true, popularnost: true},
-        orderBy: {popularnost: "desc"},
+        select: { mbid: true, nazIzvodjaca: true, popularnost: true },
+        orderBy: { popularnost: "desc" },
       },
     },
   });
 
-  if(!koncert) {
+  if (!koncert) {
     throw new HttpError(404, "Koncert nije pronađen");
   }
 
@@ -57,10 +57,10 @@ export const dohvatiKoncert: DohvatiKoncert<DohvatiKoncertArgs> = async (
   //context.user je undefined za neprijavljene jer je query registriran sa auth: false
   const mojaPrijava = context.user
     ? await context.entities.PrijavaNaKoncert.findFirst({
-        where: {sifKorisnik: context.user.id, ...zauzetoWhere(sifKoncert)},
+        where: { sifKorisnik: context.user.id, ...zauzetoWhere(sifKoncert) },
         //QR kod vracamo samo vlasniku prijave, nikad tuđe
         select: { sifPrijavaNa: true, stanje: true, qrKod: true },
-    })
+      })
     : null;
 
   const stanjeGumba = izracunajStanjeButton({
@@ -69,6 +69,6 @@ export const dohvatiKoncert: DohvatiKoncert<DohvatiKoncertArgs> = async (
     slobodnaMjesta,
     imaPrijavu: mojaPrijava !== null,
   });
-  
+
   return { ...koncert, slobodnaMjesta, mojaPrijava, stanjeGumba };
 };

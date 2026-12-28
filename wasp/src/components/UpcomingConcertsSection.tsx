@@ -73,7 +73,11 @@ export const PROBNI_KONCERTI: ConcertSummary[] = [
   },
 ];
 
-export function UpcomingConcertsView({ concerts = PROBNI_KONCERTI }: { concerts?: ConcertSummary[] }) {
+export function UpcomingConcertsView({
+  concerts = PROBNI_KONCERTI,
+}: {
+  concerts?: ConcertSummary[];
+}) {
   return (
     <Section title="Upcoming concerts" action={SEE_ALL}>
       <div className="desktop:grid-cols-2 grid grid-cols-1 gap-3">
