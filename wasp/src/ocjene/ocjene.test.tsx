@@ -14,11 +14,13 @@ const lazno = vi.hoisted(() => ({
   user: null as { id: number } | null,
   mojTekst: null as string | null,
   mojaOcjena: null as number | null,
+  moja: false, // je li prikazana recenzija moja
   spremiOcjenu: vi.fn(),
   postaviSvidja: vi.fn(),
   objaviRecenziju: vi.fn(),
   obrisiOcjenu: vi.fn(),
   obrisiRecenziju: vi.fn(),
+  prijaviSadrzaj: vi.fn(),
 }));
 
 vi.mock("wasp/client/auth", () => ({
@@ -35,6 +37,7 @@ vi.mock("wasp/client/operations", () => ({
   objaviRecenziju: lazno.objaviRecenziju,
   obrisiOcjenu: lazno.obrisiOcjenu,
   obrisiRecenziju: lazno.obrisiRecenziju,
+  prijaviSadrzaj: lazno.prijaviSadrzaj,
   dohvatiOcjene: "dohvatiOcjene",
   dohvatiRecenzije: "dohvatiRecenzije",
   useQuery: (query: string) => ({
@@ -58,7 +61,7 @@ vi.mock("wasp/client/operations", () => ({
                 datum: new Date("2026-12-20T12:00:00Z"),
                 autor: "Ana K.",
                 ocjena: 5,
-                moja: false,
+                moja: lazno.moja,
               },
             ],
           },
@@ -76,6 +79,7 @@ beforeEach(() => {
   lazno.user = { id: 1 };
   lazno.mojTekst = null;
   lazno.mojaOcjena = null;
+  lazno.moja = false;
 });
 afterEach(cleanup);
 
@@ -140,6 +144,47 @@ describe("OcjeneIRecenzije", () => {
     expect(
       (screen.getByLabelText("Your review") as HTMLTextAreaElement).value,
     ).toBe("Stari tekst");
+  });
+
+  it("prijavljenu recenziju ne može urediti, a tekst ostaje u obrascu", async () => {
+    lazno.mojTekst = "Stari tekst";
+    lazno.objaviRecenziju.mockRejectedValue({ statusCode: 409 });
+    prikazi(<OcjeneIRecenzije sifStavka={7} />);
+    fireEvent.click(screen.getByText("Edit your review"));
+    fireEvent.click(screen.getByText("Publish review"));
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "You can't edit or delete it",
+    );
+    expect(
+      (screen.getByLabelText("Your review") as HTMLTextAreaElement).value,
+    ).toBe("Stari tekst");
+  });
+
+  it("tuđu recenziju može prijaviti moderatoru", async () => {
+    prikazi(<OcjeneIRecenzije sifStavka={7} />);
+    fireEvent.click(screen.getByText("Report"));
+    fireEvent.click(screen.getByLabelText("Other"));
+    fireEvent.click(screen.getByText("Send report"));
+
+    expect(await screen.findByText(/A moderator will review it/)).toBeTruthy();
+    expect(lazno.prijaviSadrzaj).toHaveBeenCalledWith(
+      expect.objectContaining({ sifRecenzija: 1, razlog: "Other" }),
+    );
+  });
+
+  it("uz vlastitu recenziju i bez prijave u sustav nema gumba Report", () => {
+    lazno.moja = true;
+    prikazi(<OcjeneIRecenzije sifStavka={7} />);
+    expect(screen.getByText(/Ana K\./)).toBeTruthy();
+    expect(screen.queryByText("Report")).toBeNull();
+    cleanup();
+
+    lazno.moja = false;
+    lazno.user = null;
+    prikazi(<OcjeneIRecenzije sifStavka={7} />);
+    expect(screen.getByText("Ana K.")).toBeTruthy();
+    expect(screen.queryByText("Report")).toBeNull();
   });
 
   it("bez vlastite ocjene i recenzije nema gumba za brisanje", () => {
