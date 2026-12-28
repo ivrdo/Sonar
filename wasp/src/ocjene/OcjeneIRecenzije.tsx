@@ -20,6 +20,7 @@ import {
   useQuery,
 } from "wasp/client/operations";
 import { Link } from "wasp/client/router";
+import { PrijaviSadrzaj } from "../moderacija/PrijaviSadrzaj";
 import type { RecenzijaStavke } from "./operations";
 import { porukaGreske } from "./poruke";
 import { NAJVECA_DULJINA_RECENZIJE } from "./pravila";
@@ -357,6 +358,8 @@ function PopisRecenzija({ recenzije }: { recenzije: RecenzijaStavke[] }) {
           <p className="text-tekst-prva text-[15px] break-words whitespace-pre-wrap">
             {r.tekst}
           </p>
+          {/* Vlastita recenzija ne može se prijaviti; neprijavljenom se gumb sam skriva */}
+          {!r.moja && <PrijaviSadrzaj sifRecenzija={r.sifRecenzija} />}
         </li>
       ))}
     </ul>
