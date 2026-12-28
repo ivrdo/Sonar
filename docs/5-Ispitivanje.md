@@ -4,7 +4,7 @@ Ovo poglavlje opisuje što se u aplikaciji Sonar ispituje, kako se ispituje i gd
 
 ## 5.1 Pristup ispitivanju
 
-Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog koda i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
+Ispitivanje je podijeljeno na dvije razine: automatizirane testove (klijentski kod i poslužiteljska logika koja ne ovisi o Waspu) i ručno ispitivanje glavnog toka u pokrenutoj aplikaciji.
 
 **Automatizirani testovi (Vitest).** Pokreću se naredbom `wasp test client run` u direktoriju `wasp/`. Testovi su smješteni uz izvorni kod (`*.test.ts` i `*.test.tsx`) i ispituju:
 
@@ -14,7 +14,7 @@ Ispitivanje je podijeljeno na dvije razine: automatizirane testove klijentskog k
 
 Stranice se crtaju u običan HTML tekst (`renderToStaticMarkup` iz Reacta), a Waspovi moduli (`useQuery`, `Link`) zamijenjeni su lažnima. Testovi stoga ne trebaju poslužitelj ni bazu: provjerava se kako se prikazuju podaci koje bi vratili queryji. Što točno vraćaju queryji, ovdje se ne ispituje.
 
-**Poslužiteljski kod nije pokriven automatiziranim testovima.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcija `prijaviNaKoncert` zato se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2).
+**Poslužiteljski kod.** Naredba `wasp test client` izvodi Vitest kroz Waspov dodatak koji odbija svaki uvoz iz `wasp/server`, a Wasp testiranje servera ne podržava. Queryji i akcije (`dohvatiKoncert`, `prijaviNaKoncert`, `dohvatiAlbum`, `pretraziMusicBrainz`) uvoze `wasp/server`, pa se ispituju ručno u pokrenutoj aplikaciji (ispitni slučajevi ST-xx u poglavlju 5.2). Poslužiteljska pravila koja ne trebaju Wasp izdvojena su u module bez tog uvoza i testiraju se Vitestom: pravilo gumba „Apply” u `src/operations/pomocno.ts` (CT-01 do CT-07) i pretraga MusicBrainza u `src/katalog/musicbrainz.ts` (CT-14 i CT-15, vanjski API zamijenjen je lažnim `fetch`).
 
 **Ručno ispitivanje.** Na javnoj adresi <https://sonar-client.onrender.com> prolazi se glavni tok: prijava, landing, pretraga, stranica izvođača, stranica koncerta i prijava na koncert, na mobitelu (širina 375 px) i na računalu. Istodobne prijave na zadnje slobodno mjesto (NF-07) ispituju se isključivo ručno, jer ovise o zaključavanju retka koncerta u pravoj bazi podataka.
 
@@ -39,6 +39,8 @@ Oznaka **CT-xx** označava automatizirani test (poveznica vodi na izvorni kod te
 | CT-11 | `ConcertDetailPage`: prikaz koncerta (F-024) | Lažni `dohvatiKoncert` vraća koncert s izvođačima „Orbita” i „Kiša u Svibnju” i stanjem gumba `APPLY`. | Naslov je „Orbita + Kiša u Svibnju”, a gumb piše „Apply”. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
 | CT-12 | `ArtistPage`: prikaz izvođača (F-008) | Lažni `dohvatiIzvodjaca` vraća izvođača „Orbita” s albumom „Valovi” i pjesmom „Bez mjeseca”. | Prikazani su ime izvođača, album u diskografiji i pjesma s albuma. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
 | CT-13 | `LandingPage`: prikaz sekcija (F-001) | Lažni `useQuery` vraća koncert, izvođača i mjesto; lažni `useAuth` vraća da nitko nije prijavljen. | Prikazane su sekcije nadolazećih koncerata, popularnih izvođača i mjesta. | Test prošao. | Prošlo | Isto; [pages.test.tsx](../wasp/src/pages/pages.test.tsx) |
+| CT-14 | `pretraziIzvodjace`: pretvaranje odgovora MusicBrainza (F-009) | Lažni `fetch` vraća jednog izvođača (Radiohead, država GB, vrsta Group, ocjena 100). | Jedan kandidat s MBID-om, nazivom, državom `GB`, opisom `Group` i ocjenom 100. | Nije pokrenuto | Nije pokrenuto | `wasp test client run`; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
+| CT-15 | `pretraziIzvodjace`: greška MusicBrainza (F-009) | Lažni `fetch` vraća status 500. | Baca se `MusicBrainzGreska`. | Nije pokrenuto | Nije pokrenuto | Isto; [musicbrainz.test.ts](../wasp/src/katalog/musicbrainz.test.ts) |
 
 ### Ručni slučajevi (javna adresa)
 
@@ -60,6 +62,10 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 | ST-12 | Istodobne prijave na zadnje mjesto (NF-07) | Koncert s jednim slobodnim mjestom; dva različita računa. | Točno jedna prijava uspijeva; broj aktivnih prijava jednak je broju mjesta. | Dva računa u dva preglednika kliknula su „Apply” na koncertu 2 (jedno slobodno mjesto), a klik je zakazan skriptom za isti trenutak (oko 17:30:31). Jedan zahtjev odbijen je s kodom 409 i porukom „Nema slobodnih mjesta, koncert je popunjen.”, a u drugom je gumb prešao u „Show ticket”. U bazi je nastala jedna nova prijava (`sifPrijavaNa` 818), a koncert 2 ima 30 aktivnih prijava od 30 mjesta (0 slobodnih). Redoslijed dolaska zahtjeva na poslužitelj nije mjeren, pa slučaj potvrđuje ishod (kapacitet nije premašen), a ne da su zahtjevi stigli u istom trenutku. | Prošlo | Pripremiti koncert (broj mjesta = broj aktivnih prijava + 1); u dva preglednika prijaviti različite račune; istodobno kliknuti „Apply”; u bazi provjeriti broj aktivnih prijava na koncert (prijave koje nisu `OTKAZAN`). |
 | ST-13 | Nepostojeći koncert | Adresa `/concerts/99999`. | Prikazuje se poruka „Concert not found.” | Prikazala se poruka „Concert not found.” | Prošlo | Otvoriti adresu; provjeriti poruku. |
 | ST-14 | Responzivnost glavnog toka (NF-09) | Širina 375 px i širina računala. | Landing, pretraga, izvođač i koncert čitljivi su bez vodoravnog pomicanja; na mobitelu je vidljiva donja navigacija. | Kako je očekivano. | Prošlo | U alatima preglednika postaviti širinu 375 px; proći glavni tok; ponoviti na računalu. |
+| ST-15 | Stranica albuma iz pretrage (F-008) | Pojam „orbita” (ili naziv drugog albuma iz baze). | Klik na album u odjeljku „Releases” otvara `/albums/:id` s naslovom albuma, izvođačem (poveznica na njegovu stranicu) i popisom pjesama; gornja traka piše „Album”. | Nije pokrenuto | Nije pokrenuto | Pretražiti album; kliknuti na njega; provjeriti stranicu, gornju traku i poveznicu na izvođača. |
+| ST-16 | Stranica albuma iz diskografije (F-008) | Klik na album na stranici izvođača. | Otvara se stranica tog albuma s istom naslovnicom kao u diskografiji. | Nije pokrenuto | Nije pokrenuto | Otvoriti izvođača; kliknuti album u diskografiji; usporediti naslovnicu. |
+| ST-17 | Nepostojeći album (F-008) | Adresa `/albums/99999`. | Prikazuje se poruka „Album not found.” | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku. |
+| ST-18 | Neispravan id albuma (F-008) | Adresa `/albums/abc`. | Prikazuje se poruka „Album not found.” (server odbija zahtjev s kodom 400). | Nije pokrenuto | Nije pokrenuto | Otvoriti adresu; provjeriti poruku i odgovor servera u konzoli preglednika. |
 
 ## 5.3 Provedena ispitivanja i rezultati
 
@@ -82,5 +88,6 @@ Slučaj koji ne uspije ili ga nije moguće izvesti (npr. jer funkcionalnost još
 
 | Problem ili ograničenje | Korisniku vidljiv učinak ili neprovjereno ponašanje | Dokaz ili poveznica na zadatak |
 | --- | --- | --- |
-| Poslužiteljski kod nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13). | Odjeljak 5.1. |
+| Poslužiteljski kod koji uvozi `wasp/server` nije pokriven automatiziranim testovima | Pravila prijave (kapacitet, dvostruka prijava, ovlasti) provjeravaju se samo ručno (ST-08 do ST-13), kao i `dohvatiAlbum` (ST-15 do ST-18). Akcija `pretraziMusicBrainz` još nije ispitana, jer nema sučelja za njezin poziv (#64). | Odjeljak 5.1. |
 | Istodobne prijave na zadnje mjesto (NF-07) ispituju se samo ručno | Zaključavanje u bazi provjereno je samo ručnim slučajem ST-12. | ST-12. |
+| Pretraga MusicBrainza testira se samo s lažnim `fetch` | Stvarni odgovor API-ja, ograničenje od jednog zahtjeva u sekundi i ponašanje pri 503 nisu provjereni. | CT-14, CT-15; ručno ispitivanje dodaje se uz sučelje (#64). |
