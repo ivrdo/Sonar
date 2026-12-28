@@ -51,7 +51,7 @@ async function lbZahtjev<T>(putanja: string, tijelo?: unknown): Promise<T> {
             : { "Content-Type": "application/json" }),
         },
         body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(30_000), // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
       }),
     );
   } catch {
