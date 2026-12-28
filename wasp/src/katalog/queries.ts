@@ -1,5 +1,5 @@
 import { HttpError } from "wasp/server";
-import type { DohvatiAlbum } from "wasp/server/operations";
+import type { DohvatiAlbum, DohvatiPjesmu } from "wasp/server/operations";
 
 export const dohvatiAlbum: DohvatiAlbum<{ id: number }> = async (
   { id },
@@ -14,4 +14,19 @@ export const dohvatiAlbum: DohvatiAlbum<{ id: number }> = async (
   });
   if (!album) throw new HttpError(404, "Album nije pronađen.");
   return album;
+};
+
+export const dohvatiPjesmu: DohvatiPjesmu<{ id: number }> = async (
+  { id },
+  context,
+) => {
+  if (!Number.isInteger(id)) {
+    throw new HttpError(400, "ID pjesme mora biti cijeli broj.");
+  }
+  const pjesma = await context.entities.Pjesma.findUnique({
+    where: { sifPjesma: id },
+    include: { izvodjac: true, album: true },
+  });
+  if (!pjesma) throw new HttpError(404, "Pjesma nije pronađena.");
+  return pjesma;
 };

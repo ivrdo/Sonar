@@ -65,7 +65,7 @@ export function App() {
 
 /*
     Gornja traka ovisi o adresi:
-        - podstranice (/concerts/..., /artists/..., /albums/...) imaju SubpageHeader sa strelicom natrag
+        - podstranice (/concerts/..., /artists/..., /albums/..., /songs/...) imaju SubpageHeader sa strelicom natrag
         - sve ostale imaju Navbar s naslovom i poljem za pretragu
  */
 function GornjaTraka({ pathname }: { pathname: string }) {
@@ -95,6 +95,13 @@ function GornjaTraka({ pathname }: { pathname: string }) {
       </SubpageHeader>
     );
   }
+  if (pathname.startsWith("/songs/")) {
+    return (
+      <SubpageHeader title="Song">
+        <IkonaGumb ikona="share" label="Share" />
+      </SubpageHeader>
+    );
+  }
 
   // Stranica prijave: samo naslov, bez pretrage (dizajn login.png)
   if (pathname === "/login") {
@@ -113,6 +120,10 @@ function naslovGlavneStranice(pathname: string, pojam: string | null): string {
       return "Discover";
     case "/map":
       return "Map";
+    case "/admin":
+      return "Admin";
+    case "/moderation":
+      return "Moderation";
     case "/search":
       return pojam ? `Results for “${pojam}”` : "Search";
     default:

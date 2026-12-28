@@ -115,12 +115,17 @@ export function SearchPage() {
               <Section title="Songs">
                 <Popis>
                   {data.pjesme.map((p) => (
-                    <div key={p.id} className={RED}>
+                    <Link
+                      key={p.id}
+                      to="/songs/:id"
+                      params={{ id: String(p.id) }}
+                      className={RED}
+                    >
                       <span className="font-semibold">{p.naziv}</span>
                       <span className="text-tekst-druga text-[13px]">
                         {p.izvodjac}
                       </span>
-                    </div>
+                    </Link>
                   ))}
                 </Popis>
               </Section>

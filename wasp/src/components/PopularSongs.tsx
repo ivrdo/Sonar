@@ -24,6 +24,7 @@
 
 import { dohvatiSazetkeStavki, useQuery } from "wasp/client/operations";
 import { GumbSvidja } from "../ocjene/GumbSvidja";
+import { Link } from "wasp/client/router";
 
 export type Song = {
   id: number;
@@ -62,9 +63,13 @@ function SongRow({ number, song, prosjek, svidja }: SongRowProps) {
       />
 
       <div className="min-w-0 flex-1">
-        <p className="text-tekst-prva desktop:text-[11px] truncate text-[15px] font-semibold">
+        <Link
+          to="/songs/:id"
+          params={{ id: String(song.id) }}
+          className="text-tekst-prva desktop:text-[11px] block truncate text-[15px] font-semibold hover:underline"
+        >
           {song.title}
-        </p>
+        </Link>
         <p className="text-tekst-druga desktop:text-[10px] truncate text-[13px]">
           {song.album} · {song.type}
         </p>
