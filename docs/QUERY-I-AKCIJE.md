@@ -22,14 +22,14 @@ Ovaj dokument popisuje sve operacije aplikacije Sonar. Operacije se deklariraju 
 | `dohvatiIzvodjaca` | query | `operations/izvodjacQueries.ts` | Izvodjac, Album, Pjesma | ne | `/artists/:id` |
 | `dohvatiKoncert` | query | `operations/koncertQueries.ts` | Koncert, MjestoKoncerta, Izvodjac, PrijavaNaKoncert | ne (prijavljeni dobiva i svoju prijavu) | `concerts/:id` |
 | `prijaviNaKoncert` | akcija | `operations/prijave.ts` | Koncert, PrijavaNaKoncert, Korisnik | da | `/concerts/:id` (gumb Apply) |
-| `dohvatiOcjene` | query | `ocjene/operations.ts` | Ocjena, Svidja | ne (prijavljeni dobiva i svoju ocjenu) | `/artists/:id`, `/albums/:id` |
+| `dohvatiOcjene` | query | `ocjene/operations.ts` | Ocjena, Svidja | ne (prijavljeni dobiva i svoju ocjenu) | `/artists/:id`, `/albums/:id`, `/songs/:id` |
 | `dohvatiSazetkeStavki` | query | `ocjene/operations.ts` | Ocjena, Svidja | ne | `/artists/:id`, `/albums/:id` (popis pjesama) |
-| `dohvatiRecenzije` | query | `ocjene/operations.ts` | Recenzija, Ocjena | ne | `/artists/:id`, `/albums/:id` |
-| `spremiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena, Stavka | da | `/artists/:id`, `/albums/:id` |
-| `postaviSvidja` | akcija | `ocjene/operations.ts` | Svidja, Stavka | da | `/artists/:id`, `/albums/:id` |
-| `objaviRecenziju` | akcija | `ocjene/operations.ts` | Recenzija, Stavka | da | `/artists/:id`, `/albums/:id` |
-| `obrisiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena | da | `/artists/:id`, `/albums/:id` |
-| `obrisiRecenziju` | akcija | `ocjene/operations.ts` | Recenzija | da | `/artists/:id`, `/albums/:id` |
+| `dohvatiRecenzije` | query | `ocjene/operations.ts` | Recenzija, Ocjena | ne | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `spremiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena, Stavka | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `postaviSvidja` | akcija | `ocjene/operations.ts` | Svidja, Stavka | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `objaviRecenziju` | akcija | `ocjene/operations.ts` | Recenzija, Stavka | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `obrisiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `obrisiRecenziju` | akcija | `ocjene/operations.ts` | Recenzija | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
 
 Uz operacije postoji i **hook** onBeforeLogin i **skripte za bazu**.
 
@@ -280,9 +280,9 @@ Postavlja ili uklanja oznaku „sviđa mi se”. Klijent šalje željeno stanje,
 | **Ulaz** | `{ sifStavka: number, tekst: string }` |
 | **Izlaz** | nema |
 
-Objavljuje recenziju ili mijenja tekst postojeće vidljive. Recenzija koju je moderator uklonio ostaje uklonjena. Istodobne objave rješava indeks `uq_vidljiva_recenzija`.
+Objavljuje recenziju ili mijenja tekst postojeće vidljive. Recenzija koju je moderator uklonio ostaje uklonjena. Dok je neka prijava recenzije u stanju `PRIJAVLJENO` ili `U_OBRADI`, tekst se ne može mijenjati, da ga autor ne zamijeni prije odluke moderatora. Istodobne objave rješava indeks `uq_vidljiva_recenzija`.
 
-**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 404 (stavka ne postoji), 400 (stavka je koncert ili tekst je prazan ili dulji od 3000 znakova).
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 404 (stavka ne postoji), 400 (stavka je koncert ili tekst je prazan ili dulji od 3000 znakova), 409 (recenzija ima otvorenu prijavu).
 
 ## `obrisiOcjenu`
 
