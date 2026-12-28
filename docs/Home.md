@@ -89,7 +89,6 @@ Kratak sažetak: [README – Uporaba umjetne inteligencije](../README.md#ai-usag
 | Claude | Claude Opus 5.5, web aplikacija (claude.ai) | @Samuel-faks | pomoć za razumijevanje strukture dokumenta; objašnjavanje Reacta, Gita i Waspa; provjera koda |
 | Claude | Claude Sonnet 5.5, web aplikacija (claude.ai) | @jrudez | pomoć pri oblikovanju dokumentacije; pojašnjenje rada i koncepata Prisme i TypeScripta; analiza koda |
 | Claude | Claude Opus 5.5, web aplikacija (claude.ai) | @lea5665 | pomoć pri razumijevanju koda; objašnjavanje Reacta, Tailwinda i Waspa; pomoć pri otklanjanju pogrešaka |
-| Claude Code | Claude Opus 5.6 | @GingerCRO | izrada koda, testova i dokumentacije za ocjene, „sviđa mi se” i recenzije (#81) |
 
 ### Opseg doprinosa umjetne inteligencije
 
@@ -101,7 +100,6 @@ Kratak sažetak: [README – Uporaba umjetne inteligencije](../README.md#ai-usag
 | [1. Opseg projekta](https://github.com/ivrdo/Sonar/blob/master/docs/1-Projekt.md), [2. Analiza zahtjeva](https://github.com/ivrdo/Sonar/blob/master/docs/2-Analiza-zahtjeva.md), [3. Obrasci uporabe](https://github.com/ivrdo/Sonar/blob/master/docs/3-Obrasci-uporabe.md), [4. Arhitektura i oblikovanje](https://github.com/ivrdo/Sonar/blob/master/docs/4-Arhitektura-i-oblikovanje.md), [5. Ispitivanje](https://github.com/ivrdo/Sonar/blob/master/docs/5-Ispitivanje.md) | Pomoć pri oblikovanju i uređivanju | Prijedlozi oblikovanja i jezičnog ispravljanja teksta, prijedlozi strukture tablica i popisa, uočene nedosljednosti u nazivima i oznakama, nacrti ADR zapisa i izmjena plana ispitivanja | Tim je zadavao sadržaj, zahtjeve i činjenice prema projektnom zadatku. Alat nije samostalno određivao zahtjeve ni obrasce uporabe. Prijedloge alata tim je pregledao, prihvatio ili odbacio te uskladio s projektnim zadatkom. | `docs/1-Projekt.md`, `docs/2-Analiza-zahtjeva.md`, `docs/3-Obrasci-uporabe.md`, `docs/4-Arhitektura-i-oblikovanje.md`, `docs/5-Ispitivanje.md` |
 | Unos podataka u bazu (`scripts/importKatalog.ts`) | Provjera ispravnosti, savjeti i pomoć pri razumijevanju API-jeva | Prijedlozi ispravaka i korištenih podataka | Kod je pisao tim. Alat je korišten za traženje mogućih pogrešaka, provjeru ponašanja i savjet izbora podataka. Prijedlozi su ručno pregledani i ispitani prije nego što su ušli u kod. | [#20](https://github.com/ivrdo/Sonar/pull/20) |
 | Rad na kodu (`wasp/src/landing`, `wasp/src/components`) | Pomoć pri analizi kodova i zadataka | Prijedlozi ispravaka i analiza koda | Kod je pisao tim. Alat je korišten za traženje mogućih pogrešaka, provjeru ponašanja i analizu tuđih kodova. Prijedlozi su ručno pregledani i ispitani prije nego što su ušli u kod. | [#19](https://github.com/ivrdo/Sonar/issues/19) |
-| Ocjene, „sviđa mi se” i recenzije (`wasp/src/ocjene`, ugradnja u stranice izvođača i albuma, migracija `jedna_vidljiva_recenzija`) | Izrada koda, testova i dokumentacije | Kod operacija i komponenti, migracija, testovi te pripadni retci u `docs/` | @GingerCRO je zadao zadatak prema F-012 i F-013. | [#81](https://github.com/ivrdo/Sonar/issues/81) |
 
 Stranice i artefakti koji nisu navedeni iznad izrađeni su bez pomoći generativne umjetne inteligencije.
 
