@@ -10,6 +10,7 @@ import {
 import { musicbrainzSpec } from "./src/katalog/musicbrainz.wasp";
 import { landingSpec } from "./src/landing/landing.wasp";
 import { searchSpec } from "./src/search/search.wasp";
+import { adminSpec } from "./src/admin/admin.wasp"
 import { katalogSpec } from "./src/katalog/katalog.wasp";
 import { LandingPage } from "./src/pages/LandingPage" with { type: "ref" };
 import { ConcertDetailPage } from "./src/pages/ConcertDetailPage" with { type: "ref" };
@@ -67,6 +68,7 @@ export default app({
     route("ArtistRoute", "/artists/:id", page(ArtistPage)),
     musicbrainzSpec,
     landingSpec,
+    adminSpec,
     searchSpec,
     katalogSpec,
     route("SearchRoute", "/search", page(SearchPage)),

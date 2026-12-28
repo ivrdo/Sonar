@@ -159,9 +159,9 @@
 | F-040 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-041 | UC-012 Statistika izvođača i upravitelja mjesta | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-042 | UC-013 Administracija | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
-| F-043 | UC-013 Administracija | na čekanju: 2. ciklus; do tada uloge mijenja održavatelj izravno u bazi (6.3) | na čekanju: nakon implementacije |
+| F-043 | UC-013 Administracija | Stranica `/admin` (`src/admin/`): popis korisnika s pretragom po imenu i e-pošti, dodjela uloge slušatelja, moderatora ili administratora te oduzimanje uloge izvođača ili upravitelja mjesta, pri čemu se brišu i veza na izvođača (`zastupaMbid`) i veza na mjesto (`upravljaSifMjestoKoncerta`). Pravila su u `src/admin/pravila.ts`, a svaka operacija provjerava ulogu u `zahtijevaUloge` (`src/auth/uloge.ts`). | CT-16 do CT-20; ST-19 |
 | F-044 | UC-013 Administracija | na čekanju: 2. ciklus (u modelu postoji `PraviloSustava`) | na čekanju: nakon implementacije |
-| F-045 | UC-013 Administracija | Prijava računa sa statusom `DEAKTIVIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Deaktivacija iz administratorskog sučelja na čekanju: 2. ciklus. | na čekanju; ST-03 provjerava isti put za suspendiran račun |
+| F-045 | UC-013 Administracija | Deaktivacija na stranici `/admin` postavlja status računa `DEAKTIVIRAN` i u istoj transakciji briše sesije korisnika, pa je korisnik odmah odjavljen. Nova prijava računa sa statusom `DEAKTIVIRAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). | CT-21; ST-20; ST-03 provjerava isti put prijave za suspendiran račun |
 | F-046 | UC-002 Upravljanje profilom i računom | na čekanju: 2. ciklus | na čekanju: nakon implementacije |
 | F-047 | UC-002 Upravljanje profilom i računom | Prijava računa sa statusom `OBRISAN` odbija se u `onBeforeLogin` (`src/auth/provjeraRacuna.ts`). Brisanje računa i anonimizacija na čekanju: 2. ciklus. | na čekanju: nakon implementacije |
 | NF-01 | cijeli sustav | na čekanju: statistika (F-039) još ne postoji, pa se lokacija slušatelja nigdje ne prikazuje | na čekanju: nakon implementacije |
