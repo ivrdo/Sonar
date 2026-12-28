@@ -154,6 +154,18 @@ Napišite nekoliko ADR-a za važne odluke čije obrazloženje, alternative i kom
 
 **Posljedice:** Jedan jezik, jedan deploy i testovi u istom CI-ju. Job se izvodi u procesu poslužitelja, pa izračun troši njegovo vrijeme i ne radi dok aplikacija ne radi (vidi 4.1); za stotine korisnika to je prihvatljivo, ali trajanje treba izmjeriti (AS-03). Korištenje PgBossa na Neonu treba provjeriti pri implementaciji.
 
+### ADR-003: ListenBrainz umjesto Last.fma za oznake i popularnost novih izvođača (F-009)
+
+**Status:** prihvaćeno 22. 12. 2026. Dopunjuje ADR-001. Implementirano u #63.
+
+**Kontekst:** Početni katalog uvezen je skriptom iz MusicBrainza i Last.fma, a pozadinski dohvat novog izvođača (ADR-001) trebao je koristiti iste izvore. Pri ispitivanju 22. 12. 2026. Last.fm je za naš API ključ na pozive `artist.getinfo`, `artist.gettoptags` i `artist.search` vratio grešku 33 („Pro Required”): vlasnik ključa mora imati aktivnu Pro pretplatu. Zato Last.fm ne možemo koristiti za nove izvođače.
+
+**Odluka:** Albumi i pjesme i dalje dolaze s MusicBrainza. Oznake (`GET /1/metadata/artist`, težina je brojač oznake podijeljen s najvećim brojačem, pa je najjača oznaka 1) i broj različitih slušatelja (`POST /1/popularity/artist`, polje `total_user_count`) dolaze s ListenBrainza, koji radi bez ključa. Popularnost se računa istom logaritamskom formulom kao pri uvozu (0,05 do 1), s granicama izračunatima na početnih 125 izvođača: 1 i 461 120 korisnika. Izvođač bez podataka u ListenBrainzu dobiva 0,05. Početni katalog ostaje kakav jest.
+
+**Razmatrane alternative:** (a) Last.fm Pro pretplata: trošak i ključ vezan uz račun jednog člana tima; (b) samo MusicBrainz (`inc=genres+tags`): nema broja slušatelja, pa nema popularnosti, a MusicBrainz je pri ispitivanju bio preopterećen; (c) novi izvođači bez popularnosti (0): ne sudjeluju u rangiranju; (d) ponovni uvoz svih 125 izvođača s ListenBrainza: mijenja postojeće podatke i seed.
+
+**Posljedice:** Na Renderu nije potreban tajni ključ za ovaj dohvat. U bazi su dva izvora: popularnost početnih izvođača dolazi s Last.fma, a novih s ListenBrainza. Na 124 od 125 izvođača početnog kataloga rangiranja se slažu (Pearsonova korelacija između ln(broja korisnika) i postojeće popularnosti iznosi 0,93), ali vrijednosti nisu identične, a oznake su MusicBrainzov skup pa se težine razlikuju od Last.fm težina. ListenBrainz nema ugovorenu dostupnost, a dopušta najviše jedan poziv u sekundi po aplikaciji (429 pri prekoračenju) i traži User-Agent s kontaktom, pa pozive šaljemo u redu s razmakom od 1,1 s, kao kod MusicBrainza. Footer s izvorima treba nadopuniti.
+
 TODO: ADR pišite samo za odluku čije će obrazloženje ostati važno i nakon promjene implementacije. Značajna promjena odluke može se zabilježiti novim ADR-om koji zamjenjuje stari; rutinski odabiri alata ne trebaju detaljne zapise. Promjene dogovorenog opsega pripadaju zahtjevima i njihovoj povijesti promjena; povratna informacija o zadatku ostaje uz odgovarajući zadatak.
 
 ## 4.6 Zajednička pravila oblikovanja (engl. Cross-cutting concerns)
