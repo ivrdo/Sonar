@@ -168,6 +168,8 @@ Ova pravila ugrađujemo u bazu (ograničenja, okidači) ili u aplikaciju:
 13. **Dopuštene vrijednosti stanja** (odjeljak 5) izražavaju se nabrajanjem ili s `CHECK`.
 14. **Jedna vidljiva recenzija po korisniku i stavci** (jedinstvenost para, uz izuzetak uklonjenih recenzija). Ponovna objava mijenja tekst postojeće.
 
+**Djelomični indeksi.** Pravila 8 i 14 čuvaju djelomični jedinstveni indeksi `uq_aktivna_prijava` i `uq_vidljiva_recenzija` (`CREATE UNIQUE INDEX ... WHERE ...`). Prisma 5.19.1 ne podržava uvjet `WHERE` u shemi, pa su napisani ručno u `migration.sql`, kako preporučuje [Prismina dokumentacija](https://github.com/prisma/web/blob/8d2c4c97dfcb8dec3b9d847d8b50c8375852d789/content/200-orm/300-prisma-migrate/300-workflows/80-unsupported-database-features.mdx). Obični `@@unique` nije dovoljan: korisnik ne bi mogao napisati novu recenziju nakon što moderator ukloni staru ni ponovno se prijaviti na koncert nakon otkazivanja.
+
 ## 8. Otvorena pitanja
 
 Bilješke iz pregleda koje za sada ne mijenjaju model, ali ih treba imati na umu:

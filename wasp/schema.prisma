@@ -311,7 +311,8 @@ model MjestoKoncerta {
 }
 
 // cjelina: DRUŠTVENI DIO
-//  Recenzija se odnosi na točno jedno STAVKU (odnosiSeNa); dopusteni tipovi: izvodjac, album, pjesma
+// Recenzija se odnosi na točno jedno STAVKU (odnosiSeNa); dopusteni tipovi: izvodjac, album, pjesma
+// Jedna vidljiva recenzija po korisniku i stavci -> parcijalni unique indeks u migraciji
 model Recenzija {
   sifRecenzija     Int             @id @default(autoincrement())
   tekst            String
