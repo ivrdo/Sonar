@@ -20,6 +20,14 @@ describe("StanjeZahtjeva", () => {
     expect(html).toContain("Fetching albums, songs and tags");
   });
 
+  it("U_OBRADI predugo: traži da korisnik kasnije ponovno pretraži", () => {
+    const html = renderToStaticMarkup(
+      <StanjeZahtjeva stanje="U_OBRADI" mbid="abc" predugo />,
+    );
+    expect(html).toContain("taking longer than usual");
+    expect(html).not.toContain("Fetching albums");
+  });
+
   it("DOHVACEN: nudi poveznicu na stranicu izvođača", () => {
     const html = renderToStaticMarkup(
       <StanjeZahtjeva stanje="DOHVACEN" mbid="abc" />,

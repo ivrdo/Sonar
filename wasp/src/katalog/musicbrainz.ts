@@ -12,6 +12,7 @@ export class MusicBrainzGreska extends Error {
   constructor(
     message: string,
     public preopterecen = false,
+    public status?: number, // HTTP status, kad ga je MusicBrainz vratio
   ) {
     super(message);
   }
@@ -73,7 +74,11 @@ export async function mbGet<T>(putanja: string): Promise<T> {
       continue;
     }
     if (!res.ok)
-      throw new MusicBrainzGreska(`MusicBrainz je vratio ${res.status}.`);
+      throw new MusicBrainzGreska(
+        `MusicBrainz je vratio ${res.status}.`,
+        false,
+        res.status,
+      );
     return res.json();
   }
   throw new MusicBrainzGreska("MusicBrainz je trenutno preopterećen.", true);

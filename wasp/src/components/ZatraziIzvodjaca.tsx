@@ -104,10 +104,12 @@ function KandidatRed({ kandidat }: { kandidat: Kandidat }) {
   const [stanje, setStanje] = useState<Stanje | null>(null);
   const [salje, setSalje] = useState(false);
   const [greska, setGreska] = useState("");
+  const [predugo, setPredugo] = useState(false);
 
   async function zatrazi() {
     setSalje(true);
     setGreska("");
+    setPredugo(false);
     try {
       const rezultat = await dodajIzvodjaca({ mbid });
       setStanje(rezultat.stanjeDohvata);
@@ -126,6 +128,7 @@ function KandidatRed({ kandidat }: { kandidat: Kandidat }) {
     const id = setInterval(async () => {
       if (++pokusaja > 40) {
         clearInterval(id);
+        if (!prekinuto) setPredugo(true);
         return;
       }
       try {
@@ -171,6 +174,7 @@ function KandidatRed({ kandidat }: { kandidat: Kandidat }) {
           mbid={mbid}
           onPonovi={zatrazi}
           saljeSe={salje}
+          predugo={predugo}
         />
       )}
       {greska && (

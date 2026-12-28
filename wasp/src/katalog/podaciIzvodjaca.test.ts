@@ -115,4 +115,25 @@ describe("ponoviPrivremeno", () => {
     await expect(ponoviPrivremeno(poziv, 3, 0)).rejects.toThrow("loš podatak");
     expect(poziv).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    new MusicBrainzGreska("nema", false, 404),
+    new ListenBrainzGreska("loš zahtjev", 400),
+  ])("ne ponavlja grešku klijenta (%#)", async (greska) => {
+    const poziv = vi.fn().mockRejectedValue(greska);
+    await expect(ponoviPrivremeno(poziv, 3, 0)).rejects.toBe(greska);
+    expect(poziv).toHaveBeenCalledTimes(1);
+  });
+
+  it("ponavlja grešku 429 i greške servera (5xx)", async () => {
+    const poziv = vi
+      .fn()
+      .mockRejectedValueOnce(new ListenBrainzGreska("429", 429))
+      .mockRejectedValueOnce(
+        new MusicBrainzGreska("greška servera", false, 500),
+      )
+      .mockResolvedValue("ok");
+    expect(await ponoviPrivremeno(poziv, 3, 0)).toBe("ok");
+    expect(poziv).toHaveBeenCalledTimes(3);
+  });
 });

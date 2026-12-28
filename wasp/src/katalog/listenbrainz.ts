@@ -14,7 +14,14 @@ import {
 
 const LB = "https://api.listenbrainz.org/1";
 
-export class ListenBrainzGreska extends Error {}
+export class ListenBrainzGreska extends Error {
+  constructor(
+    message: string,
+    public status?: number, // HTTP status, kad ga je ListenBrainz vratio
+  ) {
+    super(message);
+  }
+}
 
 export type OznakaIzvodjaca = { naziv: string; tezina: number }; // težina od 0 do 1
 
@@ -62,10 +69,14 @@ async function lbZahtjev<T>(putanja: string, tijelo?: unknown): Promise<T> {
   if (res.status === 429) {
     throw new ListenBrainzGreska(
       "ListenBrainz je ograničio broj zahtjeva (429).",
+      429,
     );
   }
   if (!res.ok) {
-    throw new ListenBrainzGreska(`ListenBrainz je vratio ${res.status}.`);
+    throw new ListenBrainzGreska(
+      `ListenBrainz je vratio ${res.status}.`,
+      res.status,
+    );
   }
   return (await res.json()) as T;
 }

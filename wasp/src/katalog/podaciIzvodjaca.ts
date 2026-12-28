@@ -64,8 +64,15 @@ export async function skupiPodatkeIzvodjaca(
   };
 }
 
-// Ponavlja poziv samo kod privremenih grešaka vanjskih servisa (preopterećenje, nedostupnost).
-// Svaka druga greška odmah izlazi van.
+// Greške klijenta (4xx, npr. 400 ili 404) se ne ispravljaju ponavljanjem, pa se ne ponavljaju. Iznimka je 429 (ograničenje broja zahtjeva). Greške bez statusa (nema veze, istek vremena) i 5xx ponavljaju se.
+function jePrivremena(e: unknown): boolean {
+  if (!(e instanceof MusicBrainzGreska || e instanceof ListenBrainzGreska)) {
+    return false;
+  }
+  return e.status === undefined || e.status >= 500 || e.status === 429;
+}
+
+// Ponavlja poziv samo kod privremenih grešaka vanjskih servisa (preopterećenje, nedostupnost). Svaka druga greška odmah izlazi van.
 export async function ponoviPrivremeno<T>(
   poziv: () => Promise<T>,
   pokusaja = POKUSAJA_DOHVATA,
@@ -75,9 +82,7 @@ export async function ponoviPrivremeno<T>(
     try {
       return await poziv();
     } catch (e) {
-      const privremena =
-        e instanceof MusicBrainzGreska || e instanceof ListenBrainzGreska;
-      if (!privremena || pokusaj >= pokusaja) throw e;
+      if (!jePrivremena(e) || pokusaj >= pokusaja) throw e;
       await new Promise((r) => setTimeout(r, cekanjeMs));
     }
   }

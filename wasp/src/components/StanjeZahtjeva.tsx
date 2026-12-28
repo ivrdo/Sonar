@@ -3,6 +3,7 @@
 // - mbid: za poveznicu na stranicu izvođača kad je dohvat gotov
 // - onPonovi: neobavezno, klik na "Try again" kad dohvat nije uspio
 // - saljeSe: neobavezno, true dok se ponovni zahtjev šalje
+// - predugo: neobavezno, true kad je ispitivanje stanja stalo, a dohvat još traje
 
 import { Link } from "wasp/client/router";
 
@@ -11,6 +12,7 @@ type StanjeZahtjevaProps = {
   mbid: string;
   onPonovi?: () => void;
   saljeSe?: boolean;
+  predugo?: boolean;
 };
 
 export function StanjeZahtjeva({
@@ -18,11 +20,14 @@ export function StanjeZahtjeva({
   mbid,
   onPonovi,
   saljeSe,
+  predugo,
 }: StanjeZahtjevaProps) {
   if (stanje === "U_OBRADI") {
     return (
       <p role="status" className="text-tekst-druga text-sm">
-        Fetching albums, songs and tags… this can take up to a minute.
+        {predugo
+          ? "This is taking longer than usual. Search for the artist again in a few minutes to check whether it has been added."
+          : "Fetching albums, songs and tags… this can take up to a minute."}
       </p>
     );
   }
