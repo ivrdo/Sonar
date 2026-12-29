@@ -12,6 +12,18 @@ function odgovor(tijelo: unknown, ok = true, status = 200) {
   return { ok, status, json: async () => tijelo };
 }
 
+function html() {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw new SyntaxError(
+        "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+      );
+    },
+  };
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("dohvatiOznake", () => {
@@ -100,4 +112,25 @@ describe("popularnostIzKorisnika", () => {
     expect(popularnostIzKorisnika(null, 1, 1_000_000)).toBe(0.05);
     expect(() => popularnostIzKorisnika(5, 1000, 1000)).toThrow(RangeError);
   });
+});
+
+describe("odgovor koji nije JSON", () => {
+  it("ponavlja poziv kad stigne HTML i vraća rezultat", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(html())
+      .mockResolvedValue(odgovor([{ total_user_count: 1234 }]));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await dohvatiBrojKorisnika(MBID)).toBe(1234);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  }, 10_000);
+
+  it("nakon tri odgovora koji nisu JSON baca ListenBrainzGreska sa statusom 502", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(html());
+    vi.stubGlobal("fetch", fetchMock);
+    const greska = await dohvatiOznake(MBID).catch((e) => e);
+    expect(greska).toBeInstanceOf(ListenBrainzGreska);
+    expect(greska.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  }, 10_000);
 });
