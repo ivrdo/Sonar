@@ -105,6 +105,7 @@ model Korisnik {
   status             KorisnikStatus @default(AKTIVAN)
   postavkeObavijesti Json           @default("{}")
   maxUdaljenostKm    Float          @default(50)
+  onboardingZavrsen  Boolean        @default(false) // je li prošao ili preskočio onboarding (F-004)
 
   // ŽiviU
   sifMjesto Int?
