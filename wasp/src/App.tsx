@@ -19,7 +19,8 @@
     Stranice bez ljuske mogu se navesti u BEZ_LJUSKE.
  */
 import "@fontsource-variable/inter";
-import { Outlet, useLocation, useSearchParams } from "react-router";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router";
+import { useAuth } from "wasp/client/auth";
 import "./App.css";
 import { Sidebar } from "./components/Sidebar";
 import { Navbar } from "./components/Navbar";
@@ -27,11 +28,21 @@ import { SubpageHeader } from "./components/SubpageHeader";
 import { BottomTabs } from "./components/BottomTabs";
 import { DataSourcesFooter } from "./components/DataSourcesFooter";
 
-// Stranice bez ljuske (zasad nijedna; /login je po dizajnu unutar ljuske)
-const BEZ_LJUSKE: string[] = [];
+// Stranice bez ljuske (/login je po dizajnu unutar ljuske)
+const BEZ_LJUSKE: string[] = ["/onboarding"];
 
 export function App() {
   const { pathname } = useLocation();
+  const { data: user } = useAuth();
+
+  // Novi korisnik prvo prolazi onboarding (F-004). Samo aktivan račun, jer ga drugi ne može završiti
+  if (
+    user?.status === "AKTIVAN" &&
+    !user.onboardingZavrsen &&
+    pathname !== "/onboarding"
+  ) {
+    return <Navigate to="/onboarding" replace />;
+  }
 
   if (BEZ_LJUSKE.includes(pathname)) {
     return (
@@ -102,6 +113,9 @@ function GornjaTraka({ pathname }: { pathname: string }) {
       </SubpageHeader>
     );
   }
+  if (pathname === "/profile/edit") {
+    return <SubpageHeader title="Edit profile">{null}</SubpageHeader>;
+  }
 
   // Stranica prijave: samo naslov, bez pretrage (dizajn login.png)
   if (pathname === "/login") {
@@ -120,6 +134,8 @@ function naslovGlavneStranice(pathname: string, pojam: string | null): string {
       return "Discover";
     case "/map":
       return "Map";
+    case "/profile":
+      return "Profile";
     case "/admin":
       return "Admin";
     case "/moderation":
