@@ -66,3 +66,46 @@ export function opisZapisa(zapis: {
 }): string {
   return `Prijava ${zapis.sifPrijava}: ${zapis.vrstaSadrzaja} ${zapis.sifSadrzaja}, autor ${zapis.sifAutoraSadrzaja}. Razlog: ${zapis.razlogOdluke.trim()}`;
 }
+
+// AUTOMATSKA SUSPENZIJA (F-031). Broj i trajanje sustav čita iz PraviloSustava; ovo su zadane vrijednosti ako redak ne postoji.
+export const ZADANI_BROJ_UKLONJENIH_DO_SUSPENZIJE = 3;
+export const ZADANO_TRAJANJE_SUSPENZIJE_DANA = 7;
+
+export type PraviloSuspenzije = {
+  brojUklonjenihDoSuspenzije: number;
+  trajanjeSuspenzijeDana: number;
+};
+
+export function procitajPraviloSuspenzije(
+  redak: PraviloSuspenzije | null,
+): PraviloSuspenzije {
+  return {
+    brojUklonjenihDoSuspenzije:
+      redak?.brojUklonjenihDoSuspenzije ?? ZADANI_BROJ_UKLONJENIH_DO_SUSPENZIJE,
+    trajanjeSuspenzijeDana:
+      redak?.trajanjeSuspenzijeDana ?? ZADANO_TRAJANJE_SUSPENZIJE_DANA,
+  };
+}
+
+// Jedno uklonjeni sadržaj zatvara više prijava istom odlukom, pa brojimo različite sadržaje (recenziju po šifri, profil po vlasniku), a ne retke prijava.
+export function brojUklonjenihSadrzaja(
+  prijave: { sifRecenzija: number | null; sifPrijavljeni: number | null }[],
+): number {
+  return new Set(
+    prijave.map((p) => p.sifRecenzija ?? `p${p.sifPrijavljeni}`),
+  ).size;
+}
+
+export function jeSuspenzijaObvezna(
+  brojUklonjenihSadrzaja: number,
+  pravilo: PraviloSuspenzije,
+): boolean {
+  return brojUklonjenihSadrzaja >= pravilo.brojUklonjenihDoSuspenzije;
+}
+
+export function opisZapisaSuspenzije(
+  brojUklonjenihSadrzaja: number,
+  pravilo: PraviloSuspenzije,
+): string {
+  return `Račun je automatski suspendiran nakon ${brojUklonjenihSadrzaja}. uklonjenog sadržaja (pravilo: ${pravilo.brojUklonjenihDoSuspenzije} uklonjenih, trajanje ${pravilo.trajanjeSuspenzijeDana} dana).`;
+}

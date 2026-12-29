@@ -93,6 +93,7 @@ enum ZapisVrstaRadnje {
   POTVRDA_ZAHTJEVA    @map("potvrda_zahtjeva")
   ODBIJANJE_ZAHTJEVA  @map("odbijanje_zahtjeva")
   TRAZENJE_DOPUNE     @map("trazenje_dopune")
+  SUSPENZIJA          @map("suspenzija")
 }
 
 // cjelina: KORISNICI I ADMINISTRACIJA

@@ -19,6 +19,7 @@ const NAZIVI_RADNJI: Record<string, string> = {
   POTVRDA_ZAHTJEVA: "Role request approved",
   ODBIJANJE_ZAHTJEVA: "Role request rejected",
   TRAZENJE_DOPUNE: "More information requested",
+  SUSPENZIJA: "Account suspended",
 };
 
 export function ModerationPage() {
