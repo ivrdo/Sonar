@@ -32,8 +32,7 @@ vi.mock("wasp/client/operations", () => ({
   useQuery: (upit: string) => ({
     isLoading: false,
     error: null,
-    data:
-      upit === "dohvatiKorisnike" ? lazno.korisnici : lazno.pravilo,
+    data: upit === "dohvatiKorisnike" ? lazno.korisnici : lazno.pravilo,
   }),
 }));
 
@@ -54,8 +53,11 @@ describe("pravilo suspenzije na stranici administracije", () => {
   it("prikazuje trenutačno pravilo u poljima", () => {
     render(<AdminPage />);
     expect(
-      (screen.getByLabelText("Removed contents until suspension") as HTMLInputElement)
-        .value,
+      (
+        screen.getByLabelText(
+          "Removed contents until suspension",
+        ) as HTMLInputElement
+      ).value,
     ).toBe("3");
     expect(
       (screen.getByLabelText("Suspension duration (days)") as HTMLInputElement)
@@ -66,9 +68,12 @@ describe("pravilo suspenzije na stranici administracije", () => {
   it("šalje upisane brojeve i potvrđuje spremanje", async () => {
     lazno.postaviPraviloSuspenzije.mockResolvedValue(undefined);
     render(<AdminPage />);
-    fireEvent.change(screen.getByLabelText("Removed contents until suspension"), {
-      target: { value: "5" },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Removed contents until suspension"),
+      {
+        target: { value: "5" },
+      },
+    );
     fireEvent.change(screen.getByLabelText("Suspension duration (days)"), {
       target: { value: "14" },
     });
@@ -86,9 +91,12 @@ describe("pravilo suspenzije na stranici administracije", () => {
       new Error("Broj uklonjenih sadržaja mora biti pozitivan cijeli broj."),
     );
     render(<AdminPage />);
-    fireEvent.change(screen.getByLabelText("Removed contents until suspension"), {
-      target: { value: "" },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Removed contents until suspension"),
+      {
+        target: { value: "" },
+      },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Save rule" }));
     await vi.waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain(

@@ -136,7 +136,7 @@ export const deaktivirajRacun: DeaktivirajRacun<DeaktivirajRacunArgs> = async (
     }),
     prisma.session.deleteMany({ where: { auth: { userId: cilj.id } } }),
   ]);
-}
+};
 
 // Pravilo suspenzije (F-044). Postoji jedan redak; ako ga nema (baza bez seeda),
 // akcija ga stvara. Nove vrijednosti vrijede od sljedeće provjere suspenzije.

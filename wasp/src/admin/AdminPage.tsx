@@ -152,7 +152,7 @@ export function AdminPage() {
           </label>
           <button
             type="submit"
-            className="focus-visible:ring-akcent h-10 rounded-lg bg-akcent px-4 text-sm font-semibold text-bijela transition hover:bg-akcent-jaki focus-visible:ring-2 focus-visible:outline-none"
+            className="focus-visible:ring-akcent bg-akcent text-bijela hover:bg-akcent-jaki h-10 rounded-lg px-4 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
           >
             Save rule
           </button>
