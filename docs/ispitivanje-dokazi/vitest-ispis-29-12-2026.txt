@@ -1,0 +1,65 @@
+[33m
+🐝 --- Starting compilation and setup phase. Hold tight... ------------------------
+[0m
+[33m
+🐝 --- Compiling wasp project... --------------------------------------------------
+[0m
+[33m
+✅ --- Successfully completed npm install. ----------------------------------------
+[0m
+[33m
+🐝 --- Generating Prisma client... ------------------------------------------------
+[0m
+[33m
+✅ --- Prisma client is up to date. -----------------------------------------------
+[0m
+[33m
+🐝 --- Building SDK... ------------------------------------------------------------
+[0m
+
+[33m[[0m  [33mWasp[0m  [33m][0m > wasp@1.0.0 build
+[33m[[0m  [33mWasp[0m  [33m][0m > tsc && node ./scripts/copy-assets.js
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m [copy-assets] 0 copied, 5 skipped[33m
+✅ --- SDK built successfully. ----------------------------------------------------
+[0m
+[33m
+🐝 --- Type-checking user code... -------------------------------------------------
+[0m
+[33m
+✅ --- User code type-checked successfully. ---------------------------------------
+[0m
+[33m
+✅ --- Your wasp project has successfully compiled. -------------------------------
+[0m
+[33m
+🐝 --- Watching for file changes and running tests ... ----------------------------
+[0m
+
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/wasp[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/dohvat.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/components/StanjeZahtjeva.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/components/ConcertCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/podaciIzvodjaca.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/SongPage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/pages.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/ocjene.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 434[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/moderacija/pravila.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/pravila.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/admin/pravila.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/operations/pomocno.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/musicbrainz.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1105[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m baca MusicBrainzGreska kad MusicBrainz vrati grešku [33m 1100[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/listenbrainz.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 5526[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća prazan popis kad izvođač nema oznaka [33m 1099[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća broj korisnika i šalje POST sa popisom MBID-ova [33m 1107[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća null kad ListenBrainz nema podataka [33m 1104[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m baca ListenBrainzGreska kad servis vrati grešku ili nije dostupan [33m 2207[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m      Tests [22m [1m[32m84 passed[39m[22m[90m (84)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m   Start at [22m 15:46:18
+[36m[[0m [36mClient[0m [36m][0m [2m   Duration [22m 6.74s[2m (transform 781ms, setup 1.95s, import 1.22s, tests 7.21s, environment 8.71s)[22m
+[36m[[0m [36mClient[0m [36m][0m 
