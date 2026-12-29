@@ -3,6 +3,7 @@ import {
   podaciZaUlogu,
   adminProvjeriDeaktivaciju,
   adminProvjeriPromjenuUloge,
+  provjeriPraviloSuspenzije,
 } from "./pravila";
 
 const ADMIN = 1;
@@ -51,5 +52,30 @@ describe("provjeriPromjenuUloge", () => {
         adminProvjeriDeaktivaciju(ADMIN, { ...korisnik, sifra: ADMIN }),
       ).toBe("Administrator ne smije samog sebe deaktivirati.");
     });
+  });
+});
+
+describe("provjeriPraviloSuspenzije", () => {
+  it("prihvaća pozitivne cijele brojeve, i upisane kao tekst", () => {
+    expect(provjeriPraviloSuspenzije(3, 7)).toBeNull();
+    expect(provjeriPraviloSuspenzije("4", "14")).toBeNull();
+  });
+
+  it("odbija broj uklonjenih sadržaja koji nije pozitivan cijeli broj", () => {
+    expect(provjeriPraviloSuspenzije(0, 7)).toBe(
+      "Broj uklonjenih sadržaja mora biti pozitivan cijeli broj.",
+    );
+    expect(provjeriPraviloSuspenzije(-2, 7)).not.toBeNull();
+    expect(provjeriPraviloSuspenzije(2.5, 7)).not.toBeNull();
+    expect(provjeriPraviloSuspenzije("tri", 7)).not.toBeNull();
+    expect(provjeriPraviloSuspenzije(undefined, 7)).not.toBeNull();
+  });
+
+  it("odbija trajanje koje nije pozitivan cijeli broj dana", () => {
+    expect(provjeriPraviloSuspenzije(3, 0)).toBe(
+      "Trajanje suspenzije mora biti pozitivan cijeli broj dana.",
+    );
+    expect(provjeriPraviloSuspenzije(3, -7)).not.toBeNull();
+    expect(provjeriPraviloSuspenzije(3, 1.5)).not.toBeNull();
   });
 });

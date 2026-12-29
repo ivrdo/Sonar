@@ -1,0 +1,83 @@
+[33m
+🐝 --- Starting compilation and setup phase. Hold tight... ------------------------
+[0m
+[33m
+🐝 --- Compiling wasp project... --------------------------------------------------
+[0m
+[33m
+✅ --- Successfully completed npm install. ----------------------------------------
+[0m
+[33m
+🐝 --- Generating Prisma client... ------------------------------------------------
+[0m
+[33m
+✅ --- Prisma client is up to date. -----------------------------------------------
+[0m
+[33m
+🐝 --- Building SDK... ------------------------------------------------------------
+[0m
+
+[33m[[0m  [33mWasp[0m  [33m][0m > wasp@1.0.0 build
+[33m[[0m  [33mWasp[0m  [33m][0m > tsc && node ./scripts/copy-assets.js
+[33m[[0m  [33mWasp[0m  [33m][0m 
+[33m[[0m  [33mWasp[0m  [33m][0m [copy-assets] 0 copied, 5 skipped[33m
+✅ --- SDK built successfully. ----------------------------------------------------
+[0m
+[33m
+🐝 --- Type-checking user code... -------------------------------------------------
+[0m
+[33m
+✅ --- User code type-checked successfully. ---------------------------------------
+[0m
+[33m
+✅ --- Your wasp project has successfully compiled. -------------------------------
+[0m
+[35m
+
+👀 --- [Warning] Your wasp project reported following warnings during compilation: ---
+
+- Your Prisma schema has changed, please run `wasp db migrate-dev` when ready.[0m
+[33m
+🐝 --- Watching for file changes and running tests ... ----------------------------
+[0m
+
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/workspace/wasp[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/admin/pravila.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/pravila.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/components/StanjeZahtjeva.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/operations/pomocno.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/podaciIzvodjaca.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/moderacija/pravila.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/dohvat.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/components/ConcertCard.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/SongPage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/pages/pages.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m [90mstderr[2m | src/admin/AdminPage.test.tsx[2m > [22m[2mpravilo suspenzije na stranici administracije[2m > [22m[2mprikazuje poruku poslužitelja kad polje ostane prazno
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m [22m[39mAn update to AdminPage inside a test was not wrapped in act(...).
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m 
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m When testing, code that causes React state updates should be wrapped into act(...):
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m 
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m act(() => {
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m   /* fire events that update state */
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m });
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m /* assert on the output */
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m 
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+[36m[[0m [36mClient[0m[1m[31m![0m[36m][0m 
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/admin/AdminPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 283[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/ocjene/ocjene.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 255[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/musicbrainz.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1108[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m baca MusicBrainzGreska kad MusicBrainz vrati grešku [33m 1101[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m  [32m✓[39m src/katalog/listenbrainz.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 5511[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća prazan popis kad izvođač nema oznaka [33m 1100[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća broj korisnika i šalje POST sa popisom MBID-ova [33m 1099[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m vraća null kad ListenBrainz nema podataka [33m 1100[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m      [33m[2m✓[22m[39m baca ListenBrainzGreska kad servis vrati grešku ili nije dostupan [33m 2202[2mms[22m[39m
+[36m[[0m [36mClient[0m [36m][0m 
+[36m[[0m [36mClient[0m [36m][0m [2m Test Files [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m      Tests [22m [1m[32m90 passed[39m[22m[90m (90)[39m
+[36m[[0m [36mClient[0m [36m][0m [2m   Start at [22m 01:40:07
+[36m[[0m [36mClient[0m [36m][0m [2m   Duration [22m 6.14s[2m (transform 314ms, setup 1.04s, import 604ms, tests 7.27s, environment 5.48s)[22m
+[36m[[0m [36mClient[0m [36m][0m 

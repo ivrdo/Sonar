@@ -44,3 +44,20 @@ export function podaciZaUlogu(novaUloga: KorisnikUloga) {
     upravljaSifMjestoKoncerta: null,
   };
 }
+
+// Pravilo suspenzije (F-044): obje vrijednosti moraju biti pozitivni cijeli brojevi.
+// Vrijednosti dolaze iz obrasca pa mogu biti i tekst; Number ih pretvara u broj.
+export function provjeriPraviloSuspenzije(
+  broj: unknown,
+  trajanje: unknown,
+): string | null {
+  const brojUklonjenih = Number(broj);
+  const trajanjeDana = Number(trajanje);
+  if (!Number.isInteger(brojUklonjenih) || brojUklonjenih <= 0) {
+    return "Broj uklonjenih sadržaja mora biti pozitivan cijeli broj.";
+  }
+  if (!Number.isInteger(trajanjeDana) || trajanjeDana <= 0) {
+    return "Trajanje suspenzije mora biti pozitivan cijeli broj dana.";
+  }
+  return null;
+}
