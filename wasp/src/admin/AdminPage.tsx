@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import type { KorisnikUloga } from "@prisma/client";
 import { useAuth } from "wasp/client/auth";
 import {
@@ -6,6 +7,8 @@ import {
   dohvatiKorisnike,
   promijeniUlogu,
   deaktivirajRacun,
+  dohvatiPraviloSuspenzije,
+  postaviPraviloSuspenzije,
 } from "wasp/client/operations";
 
 // Nazivi uloga u sučelju (sučelje je na engleskom)
@@ -34,6 +37,20 @@ export function AdminPage() {
     isLoading,
     error,
   } = useQuery(dohvatiKorisnike, { upit });
+
+  // pravilo suspenzije (F-044): polja obrasca i poruka o spremanju
+  const { data: pravilo } = useQuery(dohvatiPraviloSuspenzije);
+  const [broj, setBroj] = useState("");
+  const [trajanje, setTrajanje] = useState("");
+  const [spremljeno, setSpremljeno] = useState(false);
+
+  // kad pravilo stigne s poslužitelja, upiše se u polja
+  useEffect(() => {
+    if (pravilo) {
+      setBroj(String(pravilo.brojUklonjenihDoSuspenzije));
+      setTrajanje(String(pravilo.trajanjeSuspenzijeDana));
+    }
+  }, [pravilo]);
 
   // Samo za prikaz; pravu zaštitu radi poslužitelj (zahtijevajUlogu)
   if (user && user.uloga !== "ADMINISTRATOR") {
@@ -67,6 +84,25 @@ export function AdminPage() {
     }
   }
 
+  async function spremiPravilo(e: FormEvent) {
+    e.preventDefault();
+    setGreska(null);
+    setSpremljeno(false);
+    try {
+      await postaviPraviloSuspenzije({
+        broj: Number(broj),
+        trajanje: Number(trajanje),
+      });
+      setSpremljeno(true);
+    } catch (pogreska) {
+      setGreska(
+        pogreska instanceof Error
+          ? pogreska.message
+          : "Spremanje pravila nije uspjelo.",
+      );
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4 p-6">
       <h1 className="text-tekst-prva text-2xl font-bold">Users</h1>
@@ -79,6 +115,54 @@ export function AdminPage() {
           className="border-rubovi-1 text-tekst-prva rounded-lg border px-3 py-2"
         />
       </label>
+
+      <div className="border-rubovi-2 max-w-md border-t pt-4">
+        <h2 className="text-tekst-prva text-xl font-bold">Suspension rule</h2>
+        <p className="text-tekst-druga text-sm">
+          After this many removed contents an account is suspended automatically
+          for the given number of days. The rule applies from the next removal
+          decision.
+        </p>
+        <form onSubmit={spremiPravilo} className="mt-3 flex flex-col gap-3">
+          <label className="text-tekst-druga flex flex-col gap-1 text-sm">
+            Removed contents until suspension
+            <input
+              type="number"
+              min={1}
+              value={broj}
+              onChange={(e) => {
+                setBroj(e.target.value);
+                setSpremljeno(false);
+              }}
+              className="border-rubovi-1 text-tekst-prva rounded-lg border px-3 py-2"
+            />
+          </label>
+          <label className="text-tekst-druga flex flex-col gap-1 text-sm">
+            Suspension duration (days)
+            <input
+              type="number"
+              min={1}
+              value={trajanje}
+              onChange={(e) => {
+                setTrajanje(e.target.value);
+                setSpremljeno(false);
+              }}
+              className="border-rubovi-1 text-tekst-prva rounded-lg border px-3 py-2"
+            />
+          </label>
+          <button
+            type="submit"
+            className="focus-visible:ring-akcent bg-akcent text-bijela hover:bg-akcent-jaki h-10 rounded-lg px-4 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+          >
+            Save rule
+          </button>
+        </form>
+        {spremljeno && (
+          <p role="status" className="text-tekst-druga mt-2 text-sm">
+            Rule saved. It applies from the next removal decision.
+          </p>
+        )}
+      </div>
 
       {greska && (
         <p role="alert" className="text-status-crveni">

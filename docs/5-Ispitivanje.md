@@ -71,6 +71,9 @@ Oznaka **CT-xx** označava automatizirani test (poveznica vodi na izvorni kod te
 | CT-41 | Gumb „Report” uz recenziju (F-029) | Tuđa recenzija; vlastita recenzija; neprijavljeni korisnik. | Tuđa se može prijaviti: poziva se `prijaviSadrzaj` s njezinom šifrom i razlogom. Uz vlastitu recenziju i neprijavljenom korisniku gumb se ne prikazuje. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
 | CT-42 | `SongPage`: ocjene i recenzije pjesme (F-012, F-013) | Pjesma s prosjekom 4.5 i dvije ocjene, označena sa „sviđa mi se”, bez recenzija. | Prikazani su prosjek, „Liked” i dio „Ratings & reviews”. | Test prošao. | Prošlo | `wasp test client run`; [SongPage.test.tsx](../wasp/src/pages/SongPage.test.tsx) |
 | CT-43 | Uređivanje prijavljene recenzije (F-013) | Korisnik s recenzijom; akcija vraća 409. | Prikazuje se objašnjenje, a upisani tekst ostaje u obrascu. | Test prošao. | Prošlo | `wasp test client run`; [ocjene.test.tsx](../wasp/src/ocjene/ocjene.test.tsx) |
+| CT-47 | Valjane vrijednosti pravila suspenzije (F-044) | 3 i 7; „4” i „14” upisani kao tekst iz obrasca. | Prihvaćaju se samo pozitivni cijeli brojevi. | Test prošao. | Prošlo | `wasp test client run`; [pravila.test.ts](../wasp/src/admin/pravila.test.ts) |
+| CT-48 | Nevaljane vrijednosti pravila suspenzije (F-044) | 0, -2, 2.5, „tri”, prazno. | Vraća se poruka greške i vrijednost se ne sprema. | Test prošao. | Prošlo | Isto; [pravila.test.ts](../wasp/src/admin/pravila.test.ts) |
+| CT-49 | Obrazac pravila suspenzije na `/admin` (F-044) | Učitano pravilo 3 i 7; upis 5 i 14 pa spremanje; spremanje s praznim poljem. | Polja prikazuju trenutačno pravilo, akcija se poziva upisanim brojevima uz potvrdu, a kod praznog polja se umjesto potvrde prikazuje poruka greške poslužitelja. | Test prošao. | Prošlo | Isto; [AdminPage.test.tsx](../wasp/src/admin/AdminPage.test.tsx) |
 
 ### Ručni slučajevi (javna adresa)
 
@@ -118,6 +121,7 @@ Preduvjeti: javna adresa je dostupna i na njoj je najnovija verzija grane, za pr
 
 | ID ispitivanja ili izvođenja | Datum i revizija aplikacije | Okruženje | Opaženi rezultat i ishod | Dokaz |
 | --- | --- | --- | --- | --- |
+| CT-47 do CT-49 | 29.12.2026., grana `pravila-suspenzije` (prije spajanja) | Lokalno, `wasp test client run` | 90 od 90 testova prošlo (14 testnih datoteka); novi testovi za pravilo suspenzije | Ispis naredbe `wasp test client run`: [vitest-ispis-29-12-2026-pravila.txt](ispitivanje-dokazi/vitest-ispis-29-12-2026-pravila.txt) |
 | CT-01 do CT-43 | 28.12.2026., grana `ocjene_like_recenzije` (nakon `80a2cb7`) | Lokalno, Vitest (`npx vitest run`, isti testovi kao `wasp test client run`) | 55 od 55 testova prošlo (9 testnih datoteka) | – |
 | CT-31 do CT-40 | 27.12.2026., grana `ocjene_like_recenzije` (nakon `cdc1fbf`) | Lokalno, Vitest | Svi slučajevi prošli (15 testova, 2 testne datoteke); ukupno 30 od 30 testova klijenta | Izvorni kod testova u `wasp/src/ocjene` |
 | CT-01 do CT-13, CT-16 do CT-30 | 19.12.2026., grana `moderacija-stranica` (prije spajanja) | Lokalno, Vitest (`npx vitest run`, isti testovi kao `wasp test client run`) | 28 od 28 testova prošlo (5 testnih datoteka) | – |

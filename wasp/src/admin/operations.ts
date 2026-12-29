@@ -3,15 +3,18 @@ import { HttpError, prisma } from "wasp/server";
 import type {
   DeaktivirajRacun,
   DohvatiKorisnike,
+  DohvatiPraviloSuspenzije,
+  PostaviPraviloSuspenzije,
   PromijeniUlogu,
 } from "wasp/server/operations";
-import type { Korisnik } from "wasp/entities";
+import type { Korisnik, PraviloSustava } from "wasp/entities";
 import type { KorisnikUloga } from "@prisma/client";
 import { zahtijevaUloge } from "../auth/uloge";
 import {
   podaciZaUlogu,
   adminProvjeriDeaktivaciju,
   adminProvjeriPromjenuUloge,
+  provjeriPraviloSuspenzije,
 } from "./pravila";
 
 // Redak koji stranica dobiva: samo stupci koje prikazuje.
@@ -133,4 +136,42 @@ export const deaktivirajRacun: DeaktivirajRacun<DeaktivirajRacunArgs> = async (
     }),
     prisma.session.deleteMany({ where: { auth: { userId: cilj.id } } }),
   ]);
+};
+
+// Pravilo suspenzije (F-044). Postoji jedan redak; ako ga nema (baza bez seeda),
+// akcija ga stvara. Nove vrijednosti vrijede od sljedeće provjere suspenzije.
+export const dohvatiPraviloSuspenzije: DohvatiPraviloSuspenzije<
+  void,
+  PraviloSustava | null
+> = async (_args, context) => {
+  zahtijevaUloge(context.user, ["ADMINISTRATOR"]);
+  return prisma.praviloSustava.findFirst();
+};
+
+// broj = uklonjeni sadržaji koji okidaju suspenziju, trajanje = trajanje suspenzije u danima
+type PostaviPraviloSuspenzijeArgs = { broj: number; trajanje: number };
+
+export const postaviPraviloSuspenzije: PostaviPraviloSuspenzije<
+  PostaviPraviloSuspenzijeArgs
+> = async (args, context) => {
+  zahtijevaUloge(context.user, ["ADMINISTRATOR"]);
+
+  const greska = provjeriPraviloSuspenzije(args?.broj, args?.trajanje);
+  if (greska) {
+    throw new HttpError(400, greska);
+  }
+
+  const podaci = {
+    brojUklonjenihDoSuspenzije: Number(args.broj),
+    trajanjeSuspenzijeDana: Number(args.trajanje),
+  };
+  const redak = await prisma.praviloSustava.findFirst();
+  if (redak) {
+    await prisma.praviloSustava.update({
+      where: { sifPravilo: redak.sifPravilo },
+      data: podaci,
+    });
+  } else {
+    await prisma.praviloSustava.create({ data: podaci });
+  }
 };
