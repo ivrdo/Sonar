@@ -91,9 +91,8 @@ export function procitajPraviloSuspenzije(
 export function brojUklonjenihSadrzaja(
   prijave: { sifRecenzija: number | null; sifPrijavljeni: number | null }[],
 ): number {
-  return new Set(
-    prijave.map((p) => p.sifRecenzija ?? `p${p.sifPrijavljeni}`),
-  ).size;
+  return new Set(prijave.map((p) => p.sifRecenzija ?? `p${p.sifPrijavljeni}`))
+    .size;
 }
 
 export function jeSuspenzijaObvezna(
