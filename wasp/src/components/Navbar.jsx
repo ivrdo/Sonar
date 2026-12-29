@@ -185,7 +185,7 @@ export function Navbar({ title = "Discover", pretraga = true }) {
     Inicijali iz imena: prvo slovo prve i zadnje riječi, velikim slovima.
         "Filip Juračić" -> "FJ", "Ana" -> "A", "" -> "?"
 */
-function inicijali(ime) {
+export function inicijali(ime) {
   const rijeci = (ime ?? "").trim().split(/\s+/).filter(Boolean);
   if (rijeci.length === 0) return "?";
   const prvo = rijeci[0][0];

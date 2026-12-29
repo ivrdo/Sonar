@@ -7,7 +7,7 @@ import type { PopularArtist, VenueSummary, ConcertSummary } from "./types";
 import { slikaIzvodjaca, slikaMjesta } from "./slike";
 
 // Oznake koje nisu žanr (nacionalnosti i sl.); preskačemo ih pri odabiru žanra
-const NIJE_ZANR = new Set([
+export const NIJE_ZANR = new Set([
   "croatian",
   "croatia",
   "hrvatska",
