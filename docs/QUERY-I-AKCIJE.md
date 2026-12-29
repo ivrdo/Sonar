@@ -30,10 +30,16 @@ Ovaj dokument popisuje sve operacije aplikacije Sonar. Operacije se deklariraju 
 | `objaviRecenziju` | akcija | `ocjene/operations.ts` | Recenzija, Stavka | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
 | `obrisiOcjenu` | akcija | `ocjene/operations.ts` | Ocjena | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
 | `obrisiRecenziju` | akcija | `ocjene/operations.ts` | Recenzija | da | `/artists/:id`, `/albums/:id`, `/songs/:id` |
+| `dohvatiMojProfil` | query | `profil/operations.ts` | Korisnik, Mjesto | da | `/profile`, `/profile/edit` |
+| `dohvatiGradove` | query | `profil/operations.ts` | Mjesto | ne | `/profile/edit`, `/onboarding` |
+| `spremiProfil` | akcija | `profil/operations.ts` | Korisnik, Mjesto | da | `/profile/edit` |
+| `dohvatiZanrove` | query | `profil/onboarding.ts` | Oznaka | da | `/onboarding` |
+| `dohvatiIzvodjaceZaOdabir` | query | `profil/onboarding.ts` | Izvodjac, IzvodjacOznaka | da | `/onboarding` |
+| `zavrsiOnboarding` | akcija | `profil/onboarding.ts` | Korisnik, Mjesto, Oznaka, Izvodjac | da | `/onboarding` |
 
 Uz operacije postoji i **hook** onBeforeLogin i **skripte za bazu**.
 
-**O prijavi.** Operacije se ne odbijaju automatski za neprijavljene korisnike: Wasp samo postavi `context.user` kad je token valjan, a inače je on `undefined`. Zato akcija `prijavaNaKoncert` sama provjerava `context.user` i baca 401. Queryji su javni (F-001, NF-02).
+**O prijavi.** Operacije se ne odbijaju automatski za neprijavljene korisnike: Wasp samo postavi `context.user` kad je token valjan, a inače je on `undefined`. Zato akcija `prijavaNaKoncert` sama provjerava `context.user` i baca 401. Queryji su javni (F-001, NF-02), osim onih koji u stupcu „Prijava potrebna” imaju „da”.
 
 ---
 
@@ -309,6 +315,82 @@ Briše ocjenu trenutačnog korisnika. Ako ocjene nema, ne radi ništa.
 Trajno briše vidljivu recenziju trenutačnog korisnika. S recenzijom se brišu i njezine prijave sadržaja, pa brisanje nije dopušteno dok je neka prijava u stanju `PRIJAVLJENO` ili `U_OBRADI`. Recenzija koju je moderator uklonio ne briše se.
 
 **Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (neispravna šifra stavke), 409 (recenzija ima otvorenu prijavu).
+
+## `dohvatiMojProfil`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/profil/operations.ts` |
+| **Ulaz** | nema |
+| **Izlaz** | `{ nazKorisnik, email, opis, mjesto, maxUdaljenostKm, postavkeObavijesti }` |
+
+Profil trenutačnog korisnika (F-003). `mjesto` je `{ sifMjesto, nazMjesto }` ili `null`, a `opis` je `null` ako ga nema. `postavkeObavijesti` je `{ uAplikaciji, email }`; dok korisnik ništa ne odabere, vrijede zadane vrijednosti (u aplikaciji da, e-poštom ne).
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`).
+
+## `dohvatiGradove`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/profil/operations.ts` |
+| **Ulaz** | nema |
+| **Izlaz** | `{ sifMjesto, nazMjesto }[]` |
+
+Svi gradovi iz baze, po abecedi, za odabir mjesta stanovanja.
+
+## `spremiProfil`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/profil/operations.ts` |
+| **Ulaz** | `{ nazKorisnik: string, opis: string, sifMjesto: number \| null, maxUdaljenostKm: number, postavkeObavijesti: { uAplikaciji: boolean, email: boolean } }` |
+| **Izlaz** | nema |
+
+Sprema profil trenutačnog korisnika. Šifra korisnika uzima se iz prijave, pa se tuđi profil ne može promijeniti. Šalju se sva polja: prazan `opis` briše opis, a `sifMjesto: null` uklanja mjesto stanovanja.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (ime je prazno ili dulje od 100 znakova, opis je dulji od 300 znakova, grad ne postoji, udaljenost nije cijeli broj od 10 do 300 ili postavke obavijesti nisu potpune).
+
+## `dohvatiZanrove`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/profil/onboarding.ts` |
+| **Ulaz** | `{ pojam: string }` |
+| **Izlaz** | `{ sifOznaka, nazOznaka }[]` |
+
+Do 20 žanrova s najviše izvođača u katalogu (F-004). Uz pojam vraća samo žanrove čiji ga naziv sadrži. Oznake koje nisu žanr (`NIJE_ZANR`, npr. nacionalnosti) se preskaču.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (neispravan pojam).
+
+## `dohvatiIzvodjaceZaOdabir`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | query |
+| **Datoteka** | `wasp/src/profil/onboarding.ts` |
+| **Ulaz** | `{ pojam: string, sifOznake: number[] }` |
+| **Izlaz** | `{ mbid, nazIzvodjaca }[]` |
+
+Do 24 izvođača za odabir (F-004). Bez pojma vraća one koji najbolje odgovaraju odabranim žanrovima (zbroj težina oznaka), a ako žanrovi nisu odabrani, najpopularnije. Uz pojam pretražuje cijeli katalog po nazivu.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (neispravan pojam ili popis žanrova).
+
+## `zavrsiOnboarding`
+
+| | |
+| :--- | :--- |
+| **Vrsta** | akcija |
+| **Datoteka** | `wasp/src/profil/onboarding.ts` |
+| **Ulaz** | `{ sifOznake: number[], mbidovi: string[], sifMjesto: number \| null, maxUdaljenostKm: number, postavkeObavijesti: { uAplikaciji: boolean, email: boolean } }` |
+| **Izlaz** | nema |
+
+Sprema odabrane žanrove i izvođače te postavke trenutačnog korisnika i postavlja `onboardingZavrsen`, pa se onboarding više ne prikazuje (F-004). Poziva se i pri preskakanju, s dotadašnjim odabirom. Ponovni poziv zamjenjuje prethodni odabir.
+
+**Moguće greške:** 401 (nije prijavljen), 403 (račun nije `AKTIVAN`), 400 (više od 50 žanrova ili izvođača, nepostojeći žanr, izvođač ili grad, neispravna udaljenost ili postavke obavijesti).
 
 ## `Hook onBeforeLogin`
 
