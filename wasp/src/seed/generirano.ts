@@ -372,6 +372,7 @@ export const seedGenerirano: DbSeedFn = async (prisma) => {
   // 3. Korisnici: administrator, moderatori, izvođači, upravitelji
   const admin = await prisma.korisnik.create({
     data: {
+      onboardingZavrsen: true,
       nazKorisnik: "Administrator",
       email: "admin@sonar.test",
       uloga: "ADMINISTRATOR",
@@ -381,6 +382,7 @@ export const seedGenerirano: DbSeedFn = async (prisma) => {
   for (const i of [1, 2]) {
     await prisma.korisnik.create({
       data: {
+        onboardingZavrsen: true,
         nazKorisnik: `Moderator ${i}`,
         email: `moderator${i}@sonar.test`,
         uloga: "MODERATOR",
@@ -391,6 +393,7 @@ export const seedGenerirano: DbSeedFn = async (prisma) => {
   for (const izv of zastupani) {
     await prisma.korisnik.create({
       data: {
+        onboardingZavrsen: true,
         nazKorisnik: izv.nazIzvodjaca,
         email: `${slug(izv.nazIzvodjaca)}@sonar.test`,
         opis: `Službeni profil izvođača ${izv.nazIzvodjaca}.`,
@@ -404,6 +407,7 @@ export const seedGenerirano: DbSeedFn = async (prisma) => {
     const { ime, prezime } = osoba(r);
     await prisma.korisnik.create({
       data: {
+        onboardingZavrsen: true,
         nazKorisnik: `${ime} ${prezime}`,
         email: `upravitelj.${slug(m.nazMjestoKoncerta)}@sonar.test`,
         opis: `Upravitelj mjesta ${m.nazMjestoKoncerta}.`,
@@ -430,6 +434,7 @@ export const seedGenerirano: DbSeedFn = async (prisma) => {
     const iz = uzorak(r, bazenIzvodjaca, cijeli(r, 3, 5)); // odabir random izvođača za slušatelja
     const k = await prisma.korisnik.create({
       data: {
+        onboardingZavrsen: true,
         nazKorisnik: test ? "Test Slušatelj" : `${ime} ${prezime}`,
         email: test
           ? "slusatelj@sonar.test"
