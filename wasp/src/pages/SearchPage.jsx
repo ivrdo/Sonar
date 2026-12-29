@@ -11,6 +11,7 @@ import { useSearchParams } from "react-router";
 import { pretrazi, useQuery } from "wasp/client/operations";
 import { Link } from "wasp/client/router";
 import { Section } from "../components/Section";
+import { ZatraziIzvodjaca } from "../components/ZatraziIzvodjaca";
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -89,6 +90,7 @@ export function SearchPage() {
           <p className="text-tekst-druga text-sm">
             Check the spelling or try a shorter term.
           </p>
+          <ZatraziIzvodjaca key={pojam} pojam={pojam} />
         </div>
       )}
 

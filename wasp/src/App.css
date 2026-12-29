@@ -128,3 +128,10 @@
     cursor: pointer;
   }
 }
+
+/* Primarni gumb: isti u StanjeZahtjeva i ZatraziIzvodjaca */
+@layer components {
+  .gumb-akcent {
+    @apply bg-akcent text-bijela hover:bg-akcent-jaki focus-visible:ring-akcent disabled:bg-rubovi-2 disabled:text-tekst-druga h-9 rounded-lg px-4 text-sm font-semibold focus-visible:ring-2 disabled:cursor-not-allowed;
+  }
+}

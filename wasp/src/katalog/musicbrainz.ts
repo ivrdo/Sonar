@@ -4,15 +4,15 @@
     Zato svi pozivi idu kroz izvediPoRedu(): jedan za drugim, s razmakom od 1,1 s.
     User-Agent se čita iz MB_USER_AGENT (wasp/.env.server), inače vrijedi zadani.
 */
+import { MB_TIMEOUT_MS, RAZMAK_MS, USER_AGENT } from "./konfiguracija";
+
 const MB = "https://musicbrainz.org/ws/2";
-const UA =
-  process.env.MB_USER_AGENT || "Sonar-FER-student/0.1 (sonarweb@net.hr)";
-const RAZMAK_MS = 1100;
 
 export class MusicBrainzGreska extends Error {
   constructor(
     message: string,
     public preopterecen = false,
+    public status?: number, // HTTP status, kad ga je MusicBrainz vratio
   ) {
     super(message);
   }
@@ -61,16 +61,24 @@ export async function mbGet<T>(putanja: string): Promise<T> {
     try {
       res = await izvediPoRedu(() =>
         fetch(`${MB}${putanja}`, {
-          headers: { "User-Agent": UA, Accept: "application/json" },
-          signal: AbortSignal.timeout(10_000),
+          headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+          signal: AbortSignal.timeout(MB_TIMEOUT_MS),
         }),
       );
     } catch {
       throw new MusicBrainzGreska("MusicBrainz nije dostupan.");
     }
-    if (res.status === 503) continue; // preopterećen: izvediPoRedu() već čeka razmak, pokušaj opet
+    if (res.status === 503) {
+      // nakon 503 čekamo dvostruko dulje prije svakog sljedećeg poziva
+      zadnjiPoziv = Date.now() + RAZMAK_MS * 2 ** pokusaj;
+      continue;
+    }
     if (!res.ok)
-      throw new MusicBrainzGreska(`MusicBrainz je vratio ${res.status}.`);
+      throw new MusicBrainzGreska(
+        `MusicBrainz je vratio ${res.status}.`,
+        false,
+        res.status,
+      );
     return res.json();
   }
   throw new MusicBrainzGreska("MusicBrainz je trenutno preopterećen.", true);

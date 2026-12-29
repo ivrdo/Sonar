@@ -20,6 +20,11 @@ const IZVORI = [
   { opis: "Catalog", naziv: "MusicBrainz", url: "https://musicbrainz.org" },
   { opis: "Tags and popularity", naziv: "Last.fm", url: "https://www.last.fm" },
   {
+    opis: "Tags and popularity (new artists)",
+    naziv: "ListenBrainz",
+    url: "https://listenbrainz.org",
+  },
+  {
     opis: "Covers",
     naziv: "Cover Art Archive",
     url: "https://coverartarchive.org",
