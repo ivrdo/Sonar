@@ -14,7 +14,11 @@ import type {
 } from "@prisma/client";
 import { zahtijevaUloge } from "../auth/uloge";
 import {
+  brojUklonjenihSadrzaja,
+  jeSuspenzijaObvezna,
   opisZapisa,
+  opisZapisaSuspenzije,
+  procitajPraviloSuspenzije,
   provjeriPrijavu,
   provjeriRazlogOdluke,
   sljedeceStanje,
@@ -288,7 +292,38 @@ export const odluciOPrijavi: OdluciOPrijavi<OdluciOPrijaviArgs> = async (
         },
       });
 
-      // Sprint 7 (F-031): ovdje se broje uklonjeni sadržaji autora i po potrebi suspendira račun
+      // Sprint 7 (F-031): automatska suspenzija autora s dovoljno uklonjenih sadržaja
+      const pravilo = procitajPraviloSuspenzije(
+        await tx.praviloSustava.findFirst(),
+      );
+      const brojUklonjenih = brojUklonjenihSadrzaja(
+        await tx.prijavaSadrzaja.findMany({
+          where: {
+            stanje: "UKLONJENO",
+            OR: [
+              { recenzija: { sifKorisnik: sifAutoraSadrzaja } },
+              { sifPrijavljeni: sifAutoraSadrzaja },
+            ],
+          },
+          select: { sifRecenzija: true, sifPrijavljeni: true },
+        }),
+      );
+      if (jeSuspenzijaObvezna(brojUklonjenih, pravilo)) {
+        // Uvjet na AKTIVAN: suspendirani račun se ne suspendira ponovno, a deaktiviran i obrisan se ne mijenjaju
+        const suspendiran = await tx.korisnik.updateMany({
+          where: { id: sifAutoraSadrzaja, status: "AKTIVAN" },
+          data: { status: "SUSPENDIRAN" },
+        });
+        if (suspendiran.count > 0) {
+          await tx.zapis.create({
+            data: {
+              sifKorisnik: sifAutoraSadrzaja,
+              vrstaRadnje: "SUSPENZIJA",
+              opis: opisZapisaSuspenzije(brojUklonjenih, pravilo),
+            },
+          });
+        }
+      }
     }
 
     // 4. zapis u zapisnik (F-032)
