@@ -24,6 +24,7 @@ import { prijaviNaKoncert, otkaziPrijavu } from "./src/operations/prijave" with 
 import { NotFoundPage } from "./src/pages/NotFoundPage" with { type: "ref" };
 import { onBeforeLogin } from "./src/auth/provjeraRacuna" with { type: "ref" };
 import { SearchPage } from "./src/pages/SearchPage" with { type: "ref" };
+import { TicketsPage } from "./src/pages/TicketsPage" with { type: "ref" };
 import { dohvatiMojePrijave } from "./src/operations/prijaveQueries" with { type: "ref" };
 
 
@@ -77,6 +78,7 @@ export default app({
     searchSpec,
     katalogSpec,
     route("SearchRoute", "/search", page(SearchPage)),
+    route("TicketsRoute", "/tickets", page(TicketsPage)),
     // Mora biti zadnja: hvata sve adrese koje nijedna ruta iznad nije pogodila
     route("NotFoundRoute", "*", page(NotFoundPage)),
   ],

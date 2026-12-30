@@ -113,6 +113,8 @@ function naslovGlavneStranice(pathname: string, pojam: string | null): string {
       return "Discover";
     case "/map":
       return "Map";
+    case "/tickets":
+      return "My tickets";
     case "/search":
       return pojam ? `Results for “${pojam}”` : "Search";
     default:
