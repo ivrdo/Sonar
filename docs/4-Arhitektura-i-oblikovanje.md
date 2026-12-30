@@ -132,7 +132,7 @@ Napišite nekoliko ADR-a za važne odluke čije obrazloženje, alternative i kom
 
 ### ADR-001: Dodavanje izvođača iz MusicBrainza (UC-014)
 
-**Status:** prihvaćeno 18. 12. 2026. Pretraga je implementirana (#63), spremanje i pozadinski dohvat još nisu.
+**Status:** prihvaćeno 18. 12. 2026. Implementirano: pretraga kandidata u #82, a spremanje, pozadinski dohvat i sučelje u #89 (oba pod #63).
 
 **Kontekst:** Izvođač se u bazi identificira MBID-om, koji je primarni ključ tablice `Izvodjac`. Redak se zato ne može stvoriti dok ne znamo koji je to izvođač u MusicBrainzu. MusicBrainz dopušta otprilike jedan zahtjev u sekundi, a dohvat albuma, pjesama i oznaka jednog izvođača traje predugo za jedan HTTP zahtjev.
 

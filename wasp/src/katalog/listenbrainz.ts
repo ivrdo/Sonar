@@ -10,6 +10,7 @@ import {
   POPULARNOST_VRH,
   RAZMAK_MS,
   USER_AGENT,
+  POKUSAJA_ODGOVORA_LB,
 } from "./konfiguracija";
 
 const LB = "https://api.listenbrainz.org/1";
@@ -47,38 +48,51 @@ function izvediPoRedu<T>(poziv: () => Promise<T>): Promise<T> {
 }
 
 async function lbZahtjev<T>(putanja: string, tijelo?: unknown): Promise<T> {
-  let res: Response;
-  try {
-    res = await izvediPoRedu(() =>
-      fetch(`${LB}${putanja}`, {
-        method: tijelo === undefined ? "GET" : "POST",
-        headers: {
-          "User-Agent": USER_AGENT,
-          Accept: "application/json",
-          ...(tijelo === undefined
-            ? {}
-            : { "Content-Type": "application/json" }),
-        },
-        body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
-        signal: AbortSignal.timeout(LB_TIMEOUT_MS), // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
-      }),
-    );
-  } catch {
-    throw new ListenBrainzGreska("ListenBrainz nije dostupan.");
+  for (let pokusaj = 1; ; pokusaj++) {
+    let res: Response;
+    try {
+      res = await izvediPoRedu(() =>
+        fetch(`${LB}${putanja}`, {
+          method: tijelo === undefined ? "GET" : "POST",
+          headers: {
+            "User-Agent": USER_AGENT,
+            Accept: "application/json",
+            ...(tijelo === undefined
+              ? {}
+              : { "Content-Type": "application/json" }),
+          },
+          body: tijelo === undefined ? undefined : JSON.stringify(tijelo),
+          signal: AbortSignal.timeout(LB_TIMEOUT_MS), // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
+        }),
+      );
+    } catch {
+      throw new ListenBrainzGreska("ListenBrainz nije dostupan.");
+    }
+    if (res.status === 429) {
+      throw new ListenBrainzGreska(
+        "ListenBrainz je ograničio broj zahtjeva (429).",
+        429,
+      );
+    }
+    if (!res.ok) {
+      throw new ListenBrainzGreska(
+        `ListenBrainz je vratio ${res.status}.`,
+        res.status,
+      );
+    }
+    try {
+      return (await res.json()) as T;
+    } catch {
+      // Ponekad stigne HTML umjesto JSON-a (uz status 200). Ponovimo poziv, a nakon zadnjeg pokušaja
+      // bacamo grešku sa statusom 502, koju ponoviPrivremeno smatra privremenom.
+      if (pokusaj >= POKUSAJA_ODGOVORA_LB) {
+        throw new ListenBrainzGreska(
+          "ListenBrainz je vratio odgovor koji nije JSON.",
+          502,
+        );
+      }
+    }
   }
-  if (res.status === 429) {
-    throw new ListenBrainzGreska(
-      "ListenBrainz je ograničio broj zahtjeva (429).",
-      429,
-    );
-  }
-  if (!res.ok) {
-    throw new ListenBrainzGreska(
-      `ListenBrainz je vratio ${res.status}.`,
-      res.status,
-    );
-  }
-  return (await res.json()) as T;
 }
 
 // Oznake izvođača (MusicBrainz oznake preko ListenBrainza). Težina je brojač podijeljen s najvećim brojačem (najjača oznaka = 1), kao što je Last.fm brojač najjače oznake bio 100.

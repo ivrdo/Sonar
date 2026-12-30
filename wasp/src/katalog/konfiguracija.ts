@@ -21,6 +21,7 @@ export const KORISNICI_NAJVISE = 461_120;
 export const RAZMAK_MS = 1100;
 export const MB_TIMEOUT_MS = 10_000;
 export const LB_TIMEOUT_MS = 30_000; // ListenBrainz zna odgovarati sporo (nekad oko 9 s)
+export const POKUSAJA_ODGOVORA_LB = 3; // ListenBrainz ponekad vrati HTML umjesto JSON-a (status 200)
 
 // Ponavljanje pozadinskog dohvata kod privremenih grešaka servisa
 export const POKUSAJA_DOHVATA = 3;
