@@ -95,6 +95,8 @@ tablica ocjena služi za izvođače, albume i pjesme. Moderaciju čine `PrijavaS
 
 Modul `pomocno.ts` sadrži pravila koja dijele operacije: `zauzetoWhere` određuje koje prijave zauzimaju mjesto (sve osim otkazanih), a `izracunajStanjeButton` određuje stanje gumba. Stranica `ConcertDetailPage` koristi obje operacije. Prisma modeli opisuju podatke i veze te ne sadrže metode, pa se pravila domene nalaze u operacijama i pomoćnom modulu.
 
+**Uloga Prisma ORM-a.** Prisma je deklarativni ORM ugrađen u radni okvir Wasp i služi kao jedini sloj za pristup PostgreSQL bazi podataka. U datoteci [`wasp/schema.prisma`](../wasp/schema.prisma) definiraju se modeli, veze i nabrojani tipovi, iz kojih Prisma generira tipizirani klijent (`@prisma/client`). Wasp te modele automatski izlaže poslužiteljskim operacijama putem `context.entities` (npr. `context.entities.Koncert`, `context.entities.PrijavaNaKoncert`), pa se standardni CRUD upiti i transakcije izvršavaju uz potpunu tipsku sigurnost u TypeScriptu bez ručno pisanih repozitorijskih klasa. Promjene sheme prate se Prisma migracijama u [`wasp/migrations/`](../wasp/migrations/), dok se specifična ograničenja baze koja Prisma shema ne izražava izravno (poput okidača, `CHECK` ograničenja, djelomičnih jedinstvenih indeksa i eksplicitnog zaključavanja redaka `FOR UPDATE`) provode u SQL migracijama i sirovim upitima unutar transakcija.
+
 ## 4.4 Ponašanje tijekom izvođenja
 
 **Cilj:** Objasniti jednu važnu interakciju među dijelovima koji se izvode i životni ciklus jednog smislenog objekta. Odaberite primjere koji otkrivaju odluke ili neuspješne putove umjesto izrade dijagrama za svaku CRUD radnju.
