@@ -81,7 +81,7 @@ tablica ocjena služi za izvođače, albume i pjesme. Moderaciju čine `PrijavaS
 
 **Cilj:** Prije implementacije reprezentativnog dijela sustava modelirati i prikazati razrede ili sučelja potrebna za dodjelu odgovornosti, operacija i veza. Oblikovanje ažurirajte kada se te odluke promijene.
 
-**Odabrano područje:** koncert i prijave na koncert, jer taj dio sadrži većinu pravila domene (stanja koncerta, slobodna mjesta, otkazivanje najkasnije sat vremena prije početka, QR ulaznice,) i najstrože zahtjeve (NF-07).
+**Odabrano područje:** koncert i prijave na koncert, jer taj dio sadrži pravila domene (stanja koncerta, slobodna mjesta, jedna aktivna prijava po korisniku, QR ulaznica) i najstrože zahtjeve (NF-07). Sonar nema zasebne razrede servisa ni repozitorija: poslužiteljski dio čine Wasp operacije (funkcije u TypeScriptu), a podatke opisuju Prisma modeli. Zato dijagram operacije i module prikazuje kao razreda sa stereotipom, a Prisma modele s njihovim atributima i vezama. Prikazani su samo atributi i modeli važni za odabrano područje.
 
 ![Dijagram razreda za koncerte i prijave na koncert](./assets/diagrams/4-3-sonar-concert-registration-CD.svg)
 
@@ -89,14 +89,11 @@ tablica ocjena služi za izvođače, albume i pjesme. Moderaciju čine `PrijavaS
 
 **Dijagram razreda:** Slika 4.3.  
 **PlantUML izvor:** [izvor](./puml/4-3-sonar-concert-registration-CD.puml)                                                
-**Referenca na kod pri završnom pregledu:** trenutno povezani dijelovi: [`wasp/src/operations/prijave.ts`](../wasp/src/operations/prijave.ts) (`prijaviNaKoncert`), [`wasp/src/operations/pomocno.ts`](../wasp/src/operations/pomocno.ts) (`zauzetoWhere`, `izracunajStanjeButton`)
-i [`wasp/src/operations/koncertQueries.ts`](../wasp/src/operations/koncertQueries.ts) (`dohvatiKoncert`). Razrede s dijagrama treba povezati s kodom kad se refaktoriranje provede.
+**Referenca na kod pri završnom pregledu:** [`wasp/schema.prisma`](../wasp/schema.prisma) (modeli), [`wasp/src/main.wasp.ts`](../wasp/main.wasp.ts) (registracija operacija i njihovih entiteta), [`wasp/src/operations/koncertQueries.ts`](../wasp/src/operations/koncertQueries.ts) (`dohvatiKoncert`), [`wasp/src/operations/prijave.ts`](../wasp/src/operations/prijave.ts) (`prijaviNaKoncert`, `napraviQrKod`),  [`wasp/src/operations/pomocno.ts`](../wasp/src/operations/pomocno.ts) (`zauzetoWhere`, `izracunajStanjeButton`) i [`wasp/src/pages/ConcertDetailPage.jsx`](../wasp/src/pages/ConcertDetailPage.jsx).
 
-**Odgovornosti.** `Koncert` sadrži pravila svojih prijelaza stanja (`potvrdi`, `odbij`, `otkazi`, `istekni`) i odgovara na pitanje ima li prijave (`prihvacaPrijave`: stanje je otvorene prijave i koncert još nije počeo), pa nijedan drugi dio sustava ne može prešutno otvoriti prijave
-odbijenom ili otkazanom koncertu. `PrijavaNaKoncert` zna je li zauzima mjesto (svako stanje osim otkazane) i može li se otkazati (najkasnije sat vremena prije početka), te provodi prijelaze `PRIJAVLJEN -> DOSAO` i `PRIJAVLJEN -> NIJE_DOSAO`. `MjestoKoncerta` čuva kapacitet i odlučuje prihvaća li traženi broj mjesta.
+**Odgovornosti.** Upit (`query`) `dohvatiKoncert` čita koncert s mjestom održavanja i izvođačima, izračunava broj slobodnih mjesta, dohvaća aktivnu prijavu trenutnog korisnika i vraća stanje gumba za prijavu. QR kod vraća samo vlasniku prijave. Akcija (`action`) `prijaviNaKoncert` provjerava korisnika i ulazne podatke, a zatim u jednoj transakciji zaključava redak koncerta, provjerava stanje, vrijeme početka, slobodna mjesta i postojeću prijavu te stvara `PrijaviNaKoncert` s QR kodom iz `crypto.randomBytes`.
 
-`PrijavaService` koordinira tri slučaja uporabe (prijava, otkazivanje, skeniranje) bez preuzimanja pravila prijelaza koja pripadaju `Koncert` i `PrijavaNaKoncert`. Potrebnu pohranu opisuju sučelja `KoncertRepository` i `PrijavaRepository`, a stvaranje QR koda sučelje `QrKodGenerator`. `PrismaKoncertRepository` je
-implementacija koja zaključava redak koncerta (`FOR UPDATE`) unutar transakcije; `CryptoQrKodGenerator` koristi `crypto.randomBytes`, jer je QR kod "tajna" ulaznice i ne smije biti predvidljiv.
+Modul `pomocno.ts` sadrži pravila koja dijele operacije: `zauzetoWhere` određuje koje prijave zauzimaju mjesto (sve osim otkazanih), a `izracunajStanjeButton` određuje stanje gumba. Stranica `ConcertDetailPage` koristi obje operacije. Prisma modeli opisuju podatke i veze te ne sadrže metode, pa se pravila domene nalaze u operacijama i pomoćnom modulu.
 
 ## 4.4 Ponašanje tijekom izvođenja
 
