@@ -28,6 +28,7 @@ import { prijaviNaKoncert } from "./src/operations/prijave" with { type: "ref" }
 import { NotFoundPage } from "./src/pages/NotFoundPage" with { type: "ref" };
 import { onBeforeLogin } from "./src/auth/provjeraRacuna" with { type: "ref" };
 import { SearchPage } from "./src/pages/SearchPage" with { type: "ref" };
+import { kartaSpec } from "./src/karta/karta.wasp";
 
 
 export default app({
@@ -77,6 +78,7 @@ export default app({
     katalogSpec,
     ocjeneSpec,
     profilSpec,
+    kartaSpec,
     route("SearchRoute", "/search", page(SearchPage)),
     // Mora biti zadnja: hvata sve adrese koje nijedna ruta iznad nije pogodila
     route("NotFoundRoute", "*", page(NotFoundPage)),
