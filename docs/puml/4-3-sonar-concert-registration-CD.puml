@@ -7,125 +7,146 @@ skinparam ArrowColor #212529
 skinparam class {
   BackgroundColor #F8F9FA
   BorderColor #212529
-  BackgroundColor<<interface>> #E7F1FF
   BackgroundColor<<enumeration>> #FFF3CD
+  BackgroundColor<<Prisma model>> #E7F1FF
+  BackgroundColor<<Wasp query>> #E6F4EA
+  BackgroundColor<<Wasp action>> #E6F4EA
+}
+hide circle
+
+package "Prisma modeli (wasp/schema.prisma)" {
+  class Korisnik <<Prisma model>> {
+    id : Int <<PK>>
+    uloga : KorisnikUloga
+    status : KorisnikStatus
+  }
+
+  class Koncert <<Prisma model>> {
+    sifKoncert : Int <<PK>>
+    datumVrijeme : DateTime
+    brojMjesta : Int
+    stanje : KoncertStanje
+    rokZaPotvrdu : DateTime
+    razlogOdbijanja : String?
+    sifStavka : Int <<unique, FK>>
+    sifMjestoKoncerta : Int <<FK>>
+    predlozioMbid : String <<FK>>
+  }
+
+  class PrijavaNaKoncert <<Prisma model>> {
+    sifPrijavaNa : Int <<PK>>
+    sifKorisnik : Int <<FK>>
+    sifKoncert : Int <<FK>>
+    stanje : PrijavaNaKoncertStanje
+    qrKod : String <<unique>>
+    datumPrijave : DateTime
+    vrijemeSkeniranja : DateTime?
+  }
+
+  class MjestoKoncerta <<Prisma model>> {
+    sifMjestoKoncerta : Int <<PK>>
+    mbid : String <<unique>>
+    nazMjestoKoncerta : String
+    adresaMjestoKoncerta : String
+    koordinate : String
+    kapacitet : Int?
+    sifMjesto : Int <<FK>>
+  }
+
+  class Mjesto <<Prisma model>> {
+    sifMjesto : Int <<PK>>
+    nazMjesto : String
+  }
+
+  class Izvodjac <<Prisma model>> {
+    mbid : String <<PK>>
+    nazIzvodjaca : String
+    popularnost : Float
+  }
+
+  class Stavka <<Prisma model>> {
+    sifStavka : Int <<PK>>
+    tip : StavkaTip
+  }
+
+  enum KoncertStanje <<enumeration>> {
+    PREDLOZEN
+    POTVRDEN
+    OTVORENE_PRIJAVE
+    ODRZAN
+    ODBIJEN
+    ISTEKAO
+    OTKAZAN
+  }
+
+  enum PrijavaNaKoncertStanje <<enumeration>> {
+    PRIJAVLJEN
+    DOSAO
+    NIJE_DOSAO
+    OTKAZAN
+  }
 }
 
-enum KoncertStanje <<enumeration>> {
-  PREDLOZEN
-  POTVRDEN
-  OTVORENE_PRIJAVE
-  ODRZAN
-  ODBIJEN
-  ISTEKAO
-  OTKAZAN
+Koncert "0..*" --> "1" MjestoKoncerta : mjesto
+Koncert "0..*" --> "1" Izvodjac : predlozio
+Koncert "0..*" -- "0..*" Izvodjac : izvodjaci (Nastupa)
+Koncert "0..1" --> "1" Stavka : stavka
+MjestoKoncerta "0..*" --> "1" Mjesto : mjesto
+PrijavaNaKoncert "0..*" --> "1" Koncert : koncert
+PrijavaNaKoncert "0..*" --> "1" Korisnik : korisnik
+Koncert ..> KoncertStanje
+PrijavaNaKoncert ..> PrijavaNaKoncertStanje
+
+package "Wasp operacije (wasp/src/operations)" {
+  class dohvatiKoncert <<Wasp query>> {
+    dohvatiKoncert(args: {id}, context)
+  }
+
+  class prijaviNaKoncert <<Wasp action>> {
+    prijaviNaKoncert(args: {sifKoncert}, context)
+    napraviQrKod(sifKoncert, sifKorisnik) : String
+  }
+
+  class "pomocno.ts" as pomocno <<module>> {
+    zauzetoWhere(sifKoncert) : PrijavaNaKoncertWhereInput
+    izracunajStanjeButton(opcije) : StanjeButton
+  }
+
+  enum StanjeButton <<enumeration>> {
+    APPLY
+    PRIJAVLJEN
+    POPUNJENO
+    ZATVORENO
+  }
 }
 
-enum PrijavaStanje <<enumeration>> {
-  PRIJAVLJEN
-  DOSAO
-  NIJE_DOSAO
-  OTKAZAN
+dohvatiKoncert ..> pomocno
+prijaviNaKoncert ..> pomocno : zauzetoWhere
+pomocno ..> StanjeButton
+dohvatiKoncert ..> Koncert : context.entities
+dohvatiKoncert ..> PrijavaNaKoncert : context.entities
+prijaviNaKoncert ..> Koncert : čita
+prijaviNaKoncert ..> PrijavaNaKoncert : stvara
+
+class PrismaClient <<Prisma ORM>> {
+  koncert
+  prijavaNaKoncert
+  $transaction(fn)
+  $queryRaw(sql)
 }
 
-class Koncert {
-  -sifKoncert : int
-  -datumVrijeme : DateTime
-  -brojMjesta : int
-  -stanje : KoncertStanje
-  -rokZaPotvrdu : DateTime
-  -razlogOdbijanja : String
-  +potvrdi() : void
-  +odbij(razlog : String) : void
-  +otkazi() : void
-  +istekni(sada : DateTime) : void
-  +prihvacaPrijave(sada : DateTime) : boolean
-  +slobodnaMjesta(zauzeto : int) : int
-}
+prijaviNaKoncert ..> PrismaClient : prisma iz wasp/server
 
-class MjestoKoncerta {
-  -sifMjestoKoncerta : int
-  -kapacitet : int
-  +mozePrimitiBrojMjesta(n : int) : boolean
-}
-
-class PrijavaNaKoncert {
-  -sifPrijavaNa : int
-  -stanje : PrijavaStanje
-  -qrKod : String
-  -datumPrijave : DateTime
-  -vrijemeSkeniranja : DateTime
-  +mozeSeOtkazati(sada : DateTime, pocetak : DateTime) : boolean
-  +otkazi(sada : DateTime, pocetak : DateTime) : void
-  +oznaciDosao(sada : DateTime) : void
-  +oznaciNijeDosao() : void
-  +zauzimaMjesto() : boolean
-}
-
-class Korisnik {
-  -sifKorisnik : int
-  -uloga : KorisnikUloga
-  -status : KorisnikStatus
-  +smijePrijavuNaKoncert() : boolean
-}
-
-class PrijavaService {
-  +prijavi(korisnik : Korisnik, sifKoncert : int) : Ulaznica
-  +otkazi(korisnik : Korisnik, sifPrijavaNa : int) : void
-  +skeniraj(upravitelj : Korisnik, qrKod : String) : void
-}
-
-class Ulaznica <<value object>> {
-  +sifPrijavaNa : int
-  +qrKod : String
-  +slobodnaMjesta : int
-}
-
-interface KoncertRepository <<interface>> {
-  +zakljucajIDohvati(sifKoncert : int) : Koncert
-  +brojZauzetihMjesta(sifKoncert : int) : int
-}
-
-interface PrijavaRepository <<interface>> {
-  +postojiAktivna(sifKorisnik : int, sifKoncert : int) : boolean
-  +spremi(prijava : PrijavaNaKoncert) : PrijavaNaKoncert
-  +dohvatiPoQrKodu(qrKod : String) : PrijavaNaKoncert
-}
-
-interface QrKodGenerator <<interface>> {
-  +generiraj(sifKoncert : int, sifKorisnik : int) : String
-}
-
-class PrismaKoncertRepository
-class PrismaPrijavaRepository
-class CryptoQrKodGenerator
-
-Koncert --> KoncertStanje
-PrijavaNaKoncert --> PrijavaStanje
-Koncert "0..*" --> "1" MjestoKoncerta : održava se na
-PrijavaNaKoncert "0..*" --> "1" Koncert : za koncert
-PrijavaNaKoncert "0..*" --> "1" Korisnik : prijavio se
-
-PrijavaService ..> Koncert
-PrijavaService ..> PrijavaNaKoncert
-PrijavaService ..> Ulaznica : stvara
-PrijavaService --> KoncertRepository
-PrijavaService --> PrijavaRepository
-PrijavaService --> QrKodGenerator
-
-PrismaKoncertRepository ..|> KoncertRepository
-PrismaPrijavaRepository ..|> PrijavaRepository
-CryptoQrKodGenerator ..|> QrKodGenerator
-
-note right of Koncert
-  Slobodna mjesta se ne pohranjuju:
-  brojMjesta - zauzeto (prijave koje
-  nisu u stanju OTKAZAN).
+note bottom of PrismaClient
+  Transakcija prvo zaključava redak koncerta
+  (SELECT ... FOR UPDATE), zatim broji prijave
+  i upisuje novu (NF-07).
 end note
 
-note bottom of PrismaKoncertRepository
-  zakljucajIDohvati koristi
-  SELECT ... FOR UPDATE unutar
-  transakcije (NF-07).
-end note
+class ConcertDetailPage <<React stranica>> {
+  prijavi()
+}
+
+ConcertDetailPage ..> dohvatiKoncert : useQuery
+ConcertDetailPage ..> prijaviNaKoncert : poziva
 @enduml
